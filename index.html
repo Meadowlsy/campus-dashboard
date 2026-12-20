@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园创客运营看板中心 · 基础1-4班</title>
+<style>
+:root{
+  --ink:#162c4f; --sub:#5b6f8a; --faint:#8aa0bb;
+  --blue:#2563eb; --blue-d:#1d4ed8; --blue-bg:#eaf1fe;
+  --bg:#f4f6fb; --card:#fff; --line:#e6ecf5;
+  --navy1:#132a4e; --navy2:#1c3f79; --navy3:#2a5aa8;
+  --shadow:0 4px 18px rgba(22,44,79,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;display:flex;overflow:hidden}
+
+/* 左侧边栏：统一浅底深字图标，选中才转蓝，避免多色堆叠 */
+aside{width:248px;flex:0 0 248px;background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;height:100vh;z-index:10}
+.brand{padding:20px 20px 18px;background:linear-gradient(120deg,var(--navy1),var(--navy2));color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .bt{font-size:15px;font-weight:700;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+.brand .blogo{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:#cfe0ff;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round}
+.brand .bs{font-size:10.5px;color:#a9c4ea;margin-top:4px}
+.nav{flex:1;overflow-y:auto;padding:12px 12px 20px}
+.nav::-webkit-scrollbar{width:6px}
+.nav::-webkit-scrollbar-thumb{background:#d9e2f0;border-radius:3px}
+.ng{margin-bottom:16px}
+.ng .gt{font-size:10px;color:var(--faint);letter-spacing:1.5px;padding:0 10px 6px;font-weight:600}
+.item{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;cursor:pointer;
+  margin-bottom:2px;position:relative;transition:.15s;border:1px solid transparent}
+.item:hover{background:#f4f8ff}
+.item.on{background:var(--blue-bg);border-color:#dbe7ff}
+.item.on:before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;background:var(--blue);border-radius:0 3px 3px 0}
+.item .ic{width:26px;height:26px;flex:0 0 26px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  color:#456089;background:#eef3fb}
+.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;display:block}
+.item.on .ic{background:var(--blue);color:#fff}
+.item .tx .t{font-size:12.6px;font-weight:700;line-height:1.35}
+.item .tx .d{font-size:10.3px;color:var(--sub);margin-top:2px;line-height:1.4}
+.item.on .tx .t{color:var(--blue-d)}
+.week-items{padding-left:8px}
+.week-items .item .ic{width:22px;height:22px;flex-basis:22px;background:#f0f3f8;color:#7a8ca6}
+.week-items .ic svg{width:13px;height:13px;stroke-width:2.4}
+.week-items .item.on .ic{background:var(--blue);color:#fff}
+.fold-hd{display:flex;align-items:center;gap:6px;font-size:12.6px;font-weight:700;padding:8px 10px;
+  border-radius:8px;cursor:pointer;color:var(--ink)}
+.fold-hd:hover{background:#f4f8ff}
+.fold-hd .arw{margin-left:auto;font-size:10px;color:var(--faint);transition:transform .18s}
+.fold-hd.open .arw{transform:rotate(90deg)}
+.fold-hd .ic{width:26px;height:26px;flex:0 0 26px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  color:#7a8ca6;background:#f0f3f8}
+.week-items{display:none}
+.week-items.show{display:block}
+.side-foot{padding:12px 20px;border-top:1px solid var(--line);font-size:10px;color:var(--faint);line-height:1.6}
+
+/* 主区 */
+main{flex:1;display:flex;flex-direction:column;min-width:0;height:100vh}
+.topbar{height:56px;flex:0 0 56px;background:var(--card);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 22px;gap:14px}
+.topbar .tt{font-size:15px;font-weight:700}
+.topbar .td{font-size:11.5px;color:var(--sub);border-left:1px solid var(--line);padding-left:14px}
+.topbar .spacer{flex:1}
+.topbar .open{font-size:11.5px;color:var(--blue);border:1px solid #d3e2ff;background:var(--blue-bg);
+  padding:6px 12px;border-radius:7px;cursor:pointer;text-decoration:none}
+.topbar .open:hover{background:#dce9ff}
+.frame-wrap{flex:1;position:relative;background:var(--bg)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--card)}
+.loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:var(--faint);font-size:13px;background:var(--bg);z-index:1}
+.loading.hide{display:none}
+@media(max-width:760px){aside{width:66px;flex-basis:66px}.brand .bs,.item .tx,.ng .gt,.fold-hd span,.side-foot{display:none}
+  .brand .bt{justify-content:center;font-size:0;gap:0}.brand .blogo{width:20px;height:20px;flex-basis:20px}
+  .item,.fold-hd{justify-content:center;padding:9px 0}.week-items{padding-left:0}.topbar .td{display:none}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h2M14 14h2M8 18h2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="4.5" y="12" width="3.4" height="6" rx="1"/><rect x="10.3" y="7" width="3.4" height="11" rx="1"/><rect x="16.1" y="14.5" width="3.4" height="3.5" rx="1"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6"/></symbol>
+  <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M4 16l4.5-5.5 4 3 5-8"/><path d="M17.5 5.5h-3.2M17.5 5.5v3.2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.2l2 2H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 11h18"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 14h8M8 17.5h5"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 15l3.2-4 2.6 2.2L17 8"/></symbol>
+</svg>
+<aside>
+  <div class="brand">
+    <div class="bt"><svg class="blogo"><use href="#i-logo"/></svg>校园创客运营看板中心</div>
+    <div class="bs">2026 三亚学院 · 基础 1–4 班</div>
+  </div>
+  <nav class="nav">
+    <div class="ng">
+      <div class="gt">运营视图</div>
+      <div class="item" data-k="cal" data-src="00-选题节奏月历.html">
+        <div class="ic"><svg><use href="#i-cal"/></svg></div><div class="tx"><div class="t">选题节奏月历</div><div class="d">发布 · 收链接 · 收数据</div></div>
+      </div>
+      <div class="item" data-k="sum" data-src="01-基础1-4班数据看板.html">
+        <div class="ic"><svg><use href="#i-chart"/></svg></div><div class="tx"><div class="t">基础1-4班数据看板</div><div class="d">班级概览 · 四周趋势 · 榜单</div></div>
+      </div>
+    </div>
+    <div class="ng">
+      <div class="gt">班级总览</div>
+      <div class="item" data-k="b12" data-src="03-基础12班运营总览.html">
+        <div class="ic"><svg><use href="#i-grid"/></svg></div><div class="tx"><div class="t">1/2班运营总览</div><div class="d">六周交付 · 激励 · 沟通</div></div>
+      </div>
+      <div class="item" data-k="b34" data-src="04-基础34班运营总览.html">
+        <div class="ic"><svg><use href="#i-trend"/></svg></div><div class="tx"><div class="t">3/4班运营总览</div><div class="d">播放走势 · 逐人成长档案</div></div>
+      </div>
+    </div>
+    <div class="ng">
+      <div class="gt">往期周报</div>
+      <div class="fold-hd" id="foldHd"><div class="ic"><svg><use href="#i-folder"/></svg></div><span>逐周运营看板</span><span class="arw">▶</span></div>
+      <div class="week-items" id="weekItems">
+        <div class="item" data-k="w2" data-src="05-第2周周报.html">
+          <div class="ic"><svg><use href="#i-file"/></svg></div><div class="tx"><div class="t">第2周运营看板</div><div class="d">领克17项安全 · 极氪千万车牌</div></div>
+        </div>
+        <div class="item" data-k="w3" data-src="06-第3周周报.html">
+          <div class="ic"><svg><use href="#i-file"/></svg></div><div class="tx"><div class="t">第3周运营看板</div><div class="d">环澳 · 张丰毅车展</div></div>
+        </div>
+        <div class="item" data-k="w4" data-src="07-第4周周报.html">
+          <div class="ic"><svg><use href="#i-file"/></svg></div><div class="tx"><div class="t">第4周运营看板</div><div class="d">四大百万 · 特斯拉 · 央视领克</div></div>
+        </div>
+      </div>
+    </div>
+  </nav>
+  <div class="side-foot">数据截至第 13 次选题 · 基础 1–4 班<br>点击左侧切换看点</div>
+</aside>
+<main>
+  <div class="topbar">
+    <div class="tt" id="tt">基础1-4班数据看板</div>
+    <div class="td" id="td">班级概览 · 四周趋势 · 累计榜单</div>
+    <div class="spacer"></div>
+    <a class="open" id="openBtn" href="#" target="_blank">在新窗口打开 ↗</a>
+  </div>
+  <div class="frame-wrap">
+    <div class="loading" id="loading">正在加载看板…</div>
+    <iframe id="frame" title="看板内容"></iframe>
+  </div>
+</main>
+<script>
+const NAV={
+  cal:{t:'选题节奏月历',d:'发布 · 收链接 · 收数据 三类节点'},
+  sum:{t:'基础1-4班数据看板',d:'班级概览 · 四周趋势 · 累计榜单'},
+  b12:{t:'1/2班运营总览',d:'六周交付 · 激励 · 沟通跟进'},
+  b34:{t:'3/4班运营总览',d:'播放走势 · 逐人成长档案'},
+  w2:{t:'第2周运营看板',d:'领克17项安全 · 极氪千万车牌'},
+  w3:{t:'第3周运营看板',d:'环澳 · 张丰毅车展'},
+  w4:{t:'第4周运营看板',d:'四大百万 · 特斯拉 · 央视领克'}
+};
+const frame=document.getElementById('frame'),loading=document.getElementById('loading');
+const loaded={};
+function activate(k){
+  const it=document.querySelector('.item[data-k="'+k+'"]');
+  if(!it)return;
+  const src=it.dataset.src;
+  document.querySelectorAll('.item').forEach(x=>x.classList.remove('on'));
+  it.classList.add('on');
+  document.getElementById('tt').textContent=NAV[k].t;
+  document.getElementById('td').textContent=NAV[k].d;
+  document.getElementById('openBtn').href=src;
+  if(loaded[k]){frame.src=loaded[k];return}
+  loading.classList.remove('hide');
+  frame.onload=()=>{loading.classList.add('hide');loaded[k]=src};
+  frame.src=src;
+}
+document.querySelectorAll('.item').forEach(it=>it.addEventListener('click',()=>activate(it.dataset.k)));
+document.getElementById('foldHd').addEventListener('click',function(){
+  this.classList.toggle('open');
+  document.getElementById('weekItems').classList.toggle('show');
+});
+// 默认打开汇总看板
+activate('sum');
+</script>
+</body>
+</html>

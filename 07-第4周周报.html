@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第四周运营看板 · 三亚学院校园创客营（基础1、2班）</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --panel2:#f6f8fc; --line:#e6ecf5;
+  --tx:#162c4f; --tx2:#5b6f8a; --tx3:#8aa0bb;
+  --blue:#2563eb; --cyan:#0e9f9f; --gold:#ea580c; --red:#ff6b6b; --green:#0a7d64; --purple:#7c3aed;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;margin-bottom:24px}
+h1{font-size:25px;font-weight:700;letter-spacing:.5px}
+.sub{color:var(--tx2);font-size:12.5px;margin-top:6px;line-height:1.7}
+.sub b{color:var(--gold)}
+.filter{margin-left:auto;display:flex;gap:8px}
+.filter button{background:var(--panel2);border:1px solid var(--line);color:var(--tx2);padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s ease}
+.filter button:hover{border-color:var(--blue);color:var(--tx);transform:translateY(-1px)}
+.filter button.on{background:var(--blue);border-color:var(--blue);color:#fff;transform:none}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.kpi{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;cursor:pointer;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.kpi:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 12px 28px rgba(79,140,255,.18)}
+.kpi:active{transform:translateY(-1px) scale(.98)}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);transition:width .22s ease}
+.kpi:hover::after{width:5px}
+.kpi.c2::after{background:var(--cyan)}.kpi.c3::after{background:var(--gold)}.kpi.c4::after{background:var(--red)}.kpi.c5::after{background:var(--green)}.kpi.c6::after{background:var(--purple)}
+.kpi .v{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--tx2);font-size:12px}
+.kpi .d{color:var(--tx3);font-size:11px;margin-top:3px}
+.sec{margin-top:34px}
+.sec h2{font-size:17px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.sec h2::before{content:"";width:4px;height:16px;background:var(--blue);border-radius:2px}
+.sec .desc{color:var(--tx3);font-size:12px;margin-bottom:14px}
+.charts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:860px){.charts{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-3px);border-color:#cbd8ea;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.card:active{transform:translateY(-1px) scale(.995)}
+.card h3{font-size:14px;font-weight:600;color:var(--tx2);margin-bottom:8px}
+.chart{width:100%;height:320px}
+/* 结论模块化：大数字 + 短标题 */
+.concl{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:1080px){.concl{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+.concl .c{border-radius:var(--radius);padding:20px 18px 16px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden;cursor:pointer;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.concl .c:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.concl .c:active{transform:translateY(-2px) scale(.98)}
+.concl .c .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.concl .c h4{font-size:13.5px;margin:8px 0 6px;line-height:1.5;font-weight:600}
+.concl .c p{color:var(--tx2);font-size:12px;line-height:1.7}
+.concl .c.b1 .big{color:var(--cyan)} .concl .c.b2 .big{color:var(--green)}
+.concl .c.b3 .big{color:var(--red)} .concl .c.b4 .big{color:var(--gold)} .concl .c.b5 .big{color:var(--purple)}
+.concl .c.b1{border-top:2px solid var(--cyan)} .concl .c.b2{border-top:2px solid var(--green)}
+.concl .c.b3{border-top:2px solid var(--red)} .concl .c.b4{border-top:2px solid var(--gold)}
+.concl .c.b5{border-top:2px solid var(--purple)}
+/* 学生分层榜 */
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.boards{grid-template-columns:1fr}}
+.board{border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.board .hd{padding:14px 18px;font-weight:700;display:flex;align-items:center;gap:10px;font-size:14.5px}
+.board.good .hd{background:rgba(93,211,158,.08);border-bottom:1px solid var(--line)}
+.board.good .hd .ic{color:var(--green)}
+.board.bad .hd{background:rgba(255,107,107,.08);border-bottom:1px solid var(--line)}
+.board.bad .hd .ic{color:var(--red)}
+.board .hd .n{margin-left:auto;font-size:11.5px;color:var(--tx3);font-weight:400}
+.stu{display:flex;gap:14px;padding:14px 18px;border-top:1px solid var(--line);align-items:flex-start;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.stu:hover{background:rgba(255,255,255,.03);transform:translateX(4px)}
+.stu:active{background:rgba(255,255,255,.05)}
+.board.good .stu:first-of-type,.board.bad .stu:first-of-type{border-top:none}
+.stu .rank{font-size:17px;font-weight:800;width:30px;flex-shrink:0;text-align:center;opacity:.9;font-variant-numeric:tabular-nums}
+.board.good .rank{color:var(--green)} .board.bad .rank{color:var(--red)}
+.stu .info{flex:1;min-width:0}
+.stu .nm{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stu .nm a{color:var(--tx);border-bottom:1px dashed var(--tx3);text-decoration:none;transition:all .2s ease}
+.stu .nm a:hover{color:var(--blue);border-color:var(--blue)}
+.stu .stat{display:flex;gap:14px;margin-top:6px;font-size:11.5px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.stu .stat b{color:var(--tx);font-size:13px}
+.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:3px 10px;border-radius:14px;font-size:11px;line-height:1.4;transition:transform .15s ease}
+.chip:hover{transform:translateY(-1px)}
+.chip.g{background:rgba(93,211,158,.13);color:var(--green);border:1px solid rgba(93,211,158,.25)}
+.chip.r{background:rgba(255,107,107,.13);color:var(--red);border:1px solid rgba(255,107,107,.25)}
+.chip.n{background:var(--panel2);color:var(--tx2);border:1px solid var(--line)}
+.chip.ai{background:rgba(255,107,107,.2);color:#c2410c;border:1px solid rgba(255,107,107,.4);font-weight:600}
+/* 典型对话 */
+.talks{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.talk{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.talk:hover{transform:translateY(-4px);border-color:#cbd8ea;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.talk .top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.talk .top .who{font-size:15.5px;font-weight:700}
+.talk .top .who a{color:var(--tx)}
+.talk .top .who a:hover{color:var(--blue)}
+.talk .type{margin-left:auto;padding:3px 12px;border-radius:14px;font-size:11px;background:rgba(79,140,255,.13);color:var(--blue);border:1px solid rgba(79,140,255,.3);white-space:nowrap}
+.talk .body{display:flex;gap:14px;align-items:flex-start}
+.talk .left{flex:1;min-width:0}
+.talk .shots{width:300px;flex-shrink:0;max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;border-radius:10px}
+.talk .shots img{width:100%;border-radius:10px;display:block}
+.talk .shots::-webkit-scrollbar{width:6px}
+.talk .shots::-webkit-scrollbar-thumb{background:#e6ecf5;border-radius:3px}
+.dialog{background:var(--panel2);border-radius:10px;padding:14px;font-size:12.5px;line-height:1.9}
+.dialog .l{margin:2px 0;display:flex;gap:8px}
+.dialog .l .role{flex-shrink:0;font-size:11px;padding:1px 8px;border-radius:8px;height:fit-content;margin-top:2px}
+.dialog .l.me .role{background:rgba(79,140,255,.15);color:var(--blue)}
+.dialog .l.stu .role{background:var(--panel);color:var(--tx2);border:1px solid var(--line)}
+.dialog .l .tx{color:var(--tx);flex:1}
+.dialog .l.key .tx{color:var(--gold)}
+.takeaway{margin-top:12px;padding:10px 14px;border-left:3px solid var(--green);background:rgba(93,211,158,.06);border-radius:0 10px 10px 0;font-size:12.5px;color:var(--tx2);line-height:1.7}
+.takeaway b{color:var(--green)}
+.shots .shot-empty{border:1.5px dashed #cbd8ea;border-radius:10px;padding:40px 26px;text-align:center;color:var(--tx3);font-size:12px}
+.shots.empty .shot-empty{display:block!important}
+.shot:hover{border-color:var(--blue);color:var(--tx2);background:rgba(79,140,255,.04)}
+.shot img{max-width:100%;border-radius:8px;display:block}
+/* 对比 */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+@media(max-width:800px){.vs{grid-template-columns:1fr}.vs .mid{justify-content:center;padding:4px 0}}
+.vs .side{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;transition:transform .22s ease,border-color .22s ease}
+.vs .side:hover{transform:translateY(-3px);border-color:#cbd8ea}
+.vs .mid{display:flex;align-items:center;color:var(--tx3);font-weight:700;font-size:18px}
+.vs table{width:100%;border-collapse:collapse;margin-top:10px}
+.vs td{padding:7px 4px;border-bottom:1px solid var(--line);font-size:13px;transition:background .15s ease}
+.vs tr:hover td{background:rgba(255,255,255,.03)}
+.vs td:first-child{color:var(--tx2)}
+.vs td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+/* 表格 */
+.tbl-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.toolbar{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.toolbar input{background:var(--panel2);border:1px solid var(--line);color:var(--tx);padding:7px 12px;border-radius:8px;font-size:13px;width:220px;outline:none;transition:border-color .2s ease}
+.toolbar input:focus{border-color:var(--blue)}
+.tbl-scroll{overflow:auto;max-height:640px}
+table.data{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+table.data th{position:sticky;top:0;background:var(--panel2);color:var(--tx2);padding:9px 10px;text-align:left;cursor:pointer;user-select:none;z-index:2;transition:color .15s ease}
+table.data th:hover{color:var(--blue)}
+table.data td{padding:8px 10px;border-bottom:1px solid var(--line);transition:background .15s ease}
+table.data tr:hover td{background:rgba(79,140,255,.07)}
+table.data tr.risk td{background:rgba(255,107,107,.06)}
+table.data a{color:var(--tx);transition:color .15s ease}
+table.data a:hover{color:var(--blue)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px}
+.pill.g{background:rgba(93,211,158,.15);color:var(--green)}
+.pill.r{background:rgba(255,107,107,.15);color:var(--red)}
+.pill.n{background:var(--panel2);color:var(--tx3)}
+/* 洞察 */
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ins{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;transition:transform .22s ease,border-color .22s ease}
+.ins:hover{transform:translateY(-3px);border-color:#cbd8ea}
+.ins h4{font-size:13px;margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.ins ul{padding-left:18px;color:var(--tx2);font-size:12.5px;line-height:1.9}
+.ins.good h4{color:var(--green)}.ins.warn h4{color:var(--gold)}.ins.bad h4{color:var(--red)}.ins.next h4{color:var(--blue)}
+.review-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.rv{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;transition:transform .2s ease,border-color .2s ease}
+.rv:hover{transform:translateY(-3px);border-color:#cbd8ea}
+.rv .hd{display:flex;justify-content:space-between;margin-bottom:6px;color:var(--tx2);font-size:11.5px}
+.rv .tx{color:var(--tx);line-height:1.6}
+.rv .tx.hl{color:var(--gold)}
+footer{margin-top:40px;color:var(--tx3);font-size:11.5px;text-align:center;line-height:2}
+a{color:var(--blue);text-decoration:none}
+/* 点击波纹 */
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.14);transform:scale(0);animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(3);opacity:0}}
+@media(max-width:640px){
+  .wrap{padding:20px 14px 40px}
+  h1{font-size:20px}
+  .filter{margin-left:0}
+  .talks{grid-template-columns:1fr}
+  .kpi .v{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>第四周运营看板 · 基础1班 & 基础2班</h1>
+      <div class="sub">2026 三亚学院超吉创客校园孵化营（二期）｜评选周期 <b>12.1 – 12.13</b>｜本周实战「吉利达成“四大百万”成就」+「特斯拉铁粉来华体验中国车」+「央视报道领克10安全移动城堡垒」｜第四周企业评分尚未回收，本期以传播数据为准</div>
+    </div>
+    <div class="filter" id="filter">
+      <button data-c="all" class="on">全部</button>
+      <button data-c="基础1班">1班</button>
+      <button data-c="基础2班">2班</button>
+    </div>
+  </header>
+
+  <div class="sec" style="margin-top:8px">
+    <h2>核心结论</h2>
+    <div class="desc">先看结论，再往下看数据支撑</div>
+    <div class="concl">
+      <div class="c b1"><div class="big">22.9万</div><h4>领跑选题：特斯拉铁粉来华体验中国车</h4><p>三选题总播放：22.9万 特斯拉铁粉来华体验中国车、11.6万 吉利达成“四大百万”成就、9.4万 央视报道领克10安全移动城堡垒</p></div>
+      <div class="c b2"><div class="big">5.5万</div><h4>白元琴 播放居首</h4><p>个人总播放前三：白元琴 5.5万、蔡嘉淇 4.1万、聂明辉 3.4万</p></div>
+      <div class="c b3"><div class="big">2<span style="font-size:15px;color:var(--tx3)"> 条</span></div><h4>单条破万作品</h4><p>播放 ≥1万 的单条作品；头部单条 1.1万（聂明辉·马斯克曾吹牛：想拿车当船开 没想到中国车先做到了！网友：他吹）</p></div>
+      <div class="c b4"><div class="big">44.0<span style="font-size:15px;color:var(--tx3)"> 万</span></div><h4>总播放量</h4><p>作业1/2/3 缺交 1/1/1 人；视频号投流 13 条</p></div>
+      <div class="c b5"><div class="big">5<span style="font-size:15px;color:var(--tx3)"> 人</span></div><h4>待跟进：0 播放 + 缺交</h4><p>总播放为 0 的 3 人，加任一作业缺交学生，逐人核对链接是否漏填</p></div>
+    </div>
+  </div>
+
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="sec">
+    <h2>学生分层 · 标杆与重点跟进</h2>
+    <div class="desc">按总播放量排名（第四周评分未回收）；左列学标杆的方法，右列逐人定位问题</div>
+    <div class="boards" id="boards"></div>
+  </div>
+
+
+  <div class="sec">
+    <h2>班级对比</h2>
+    <div class="desc">2班三项指标全面领先；1班两极分化明显（最高 44.5 / 多人低于 20）</div>
+    <div class="vs" id="vs"></div>
+  </div>
+
+
+  <div class="sec">
+    <h2>传播数据分析</h2>
+    <div class="desc">来源：发布数据表「第四周」sheet（本周3个选题 × 多平台分发）；播放量以表内已填数据为准</div>
+    <div class="charts">
+      <div class="card"><h3>个人总播放 TOP15</h3><div id="c3" class="chart"></div></div>
+      <div class="card"><h3>平台效果对比（单条播放中位数）</h3><div id="c4" class="chart"></div></div>
+      <div class="card"><h3>互动质量 · 播赞比 TOP15<span style="margin-left:10px;font-weight:400;font-size:11px;color:#8aa0bb">▉ 1班　▉ 2班　仅统计播放≥3000，避免小样本失真</span></h3><div id="c5" class="chart"></div></div>
+      <div class="card"><h3>各选题总播放对比</h3><div id="c6" class="chart"></div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>学生明细总表</h2>
+    <div class="desc">点击表头排序；评分待回收，暂以传播数据为准</div>
+    <div class="tbl-wrap">
+      <div class="toolbar"><input id="search" placeholder="搜索姓名 / 昵称…"><span style="color:var(--tx3);font-size:12px" id="tbl-count"></span></div>
+      <div class="tbl-scroll"><table class="data" id="tbl"></table></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>运营洞察与下周行动</h2>
+    <div class="insights">
+      <div class="ins bad"><h4>🚨 提交与数据缺口</h4><ul>
+        <li>作业1/2/3 缺交 <b>1 / 1 / 1 人</b>；总播放为 0 的学生 3 人</li>
+        <li>本周评分尚未回收，暂无法定位质量问题，先以传播数据代偿</li>
+        <li>0 播放作品需核对：链接漏填、私密可见、还是平台审核中</li>
+      </ul></div>
+      <div class="ins warn"><h4>⚠️ 平台与投流结构</h4><ul>
+        <li>单条播放中位数最高平台是「快手」（1418），发布结构可向前两名平台倾斜</li>
+        <li>视频号投流仅 <b>13 条</b>、集中在 11 人，投流覆盖面有提升空间</li>
+        <li>三选题热度差异明显，下一周选题可向高热度方向倾斜</li>
+      </ul></div>
+      <div class="ins good"><h4>✅ 传播亮点</h4><ul>
+        <li>单条最高播放 1.1万：聂明辉《马斯克曾吹牛：想拿车当船开 没想到中国车先做到了！网友：他吹》（快手）</li>
+        <li>单条破万作品 <b>2 条</b>，头部方法论继续沉淀</li>
+        <li>总播放 44.0万，互动（赞+评）3495</li>
+      </ul></div>
+      <div class="ins next"><h4>🎯 下周行动清单</h4><ul>
+        <li>催收第四周企业评分（评分表未出），回收后补出评分分析模块</li>
+        <li>缺交学生逐人私聊催收；0 播放学生核对链接口径</li>
+        <li>把破万单条的制作要素（选题、开头、包装）整理成案例在群里拆解</li>
+        <li>协调扩大视频号投流覆盖，不只集中在头部学生</li>
+      </ul></div>
+    </div>
+  </div>
+  <footer>
+    数据来源：发布数据表「第四周」sheet（链接与传播数据）｜第四周企业评分待回收<br>
+    生成于 2026-12-18 · 范围仅含基础1班、基础2班 · 学生暂无抖音主页登记，姓名不做链接
+  </footer>
+</div>
+
+<script>
+const DATA = {"detail": [{"name": "白元琴", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 15, "plat2": 50, "plat3": 20, "pv": 54537, "lk": 147, "cm": 12, "ratio": 0.0027, "best": {"pv": 6193.0, "title": "简直震惊又激动！！马斯克当年提出“拿车当船开”，特斯拉铁粉：", "platform": "快手", "link": "https://v.kuaishou.com/JW4cpPDR"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 3}, {"name": "蔡嘉淇", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 18, "plat2": 54, "plat3": 54, "pv": 41356, "lk": 650, "cm": 256, "ratio": 0.0157, "best": {"pv": 5258.0, "title": "两位铁粉的不同反应，两位特斯拉铁粉，被同一台中国 SUV 震", "platform": "快手", "link": "https://v.kuaishou.com/nk6T4euI"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "聂明辉", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 33824, "lk": 452, "cm": 51, "ratio": 0.0134, "best": {"pv": 11000.0, "title": "马斯克曾吹牛：想拿车当船开 没想到中国车先做到了！网友：他吹", "platform": "快手", "link": "https://v.kuaishou.com/nKEQ3KWn"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 1, "boost": 0}, {"name": "陈淑铃", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 10, "plat3": 5, "pv": 22388, "lk": 116, "cm": 11, "ratio": 0.0052, "best": {"pv": 5116.0, "title": "“美国特斯拉博主把中国SUV开进水里：体验感像在拍007”", "platform": "快手", "link": "https://v.kuaishou.com/niZj1W08"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "林俊佩", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 19444, "lk": 48, "cm": 5, "ratio": 0.0025, "best": {"pv": 10000.0, "title": "特斯拉铁粉来华体验中国车", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/AqPKcVHRZ6"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 1, "boost": 0}, {"name": "苏拉", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 16622, "lk": 80, "cm": 7, "ratio": 0.0048, "best": {"pv": 9574.0, "title": "吉利汽车的战舰700当船开？", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/Ax5zUTHZKv"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "许忠果", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 15491, "lk": 33, "cm": 3, "ratio": 0.0021, "best": {"pv": 6360.0, "title": "马斯克看了都沉默", "platform": "快手", "link": "https://www.kuaishou.com/f/X-2jBo6l69O810J"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王源源", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 15377, "lk": 86, "cm": 3, "ratio": 0.0056, "best": {"pv": 3412.0, "title": "美国博主实测吉利银河战舰700，应急浮水，开门滴水未进，硬核", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/AI9QWEy54s"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "潘玉青", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 14791, "lk": 54, "cm": 7, "ratio": 0.0037, "best": {"pv": 7359.0, "title": "马斯克没办成的事我吉利顺手就办了", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/AkcO13A8tp"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "樊增文", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 14640, "lk": 60, "cm": 6, "ratio": 0.0041, "best": {"pv": 3776.0, "title": "“四大百万”同天解锁，吉利11月成绩单炸了", "platform": "快手", "link": "https://www.kuaishou.com/f/X-9vC6vIQOz9T20I"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "柴悦", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 14395, "lk": 74, "cm": 17, "ratio": 0.0051, "best": {"pv": 3100.0, "title": "吉利汽车集团达成\"四大百万\"成就！海外年度销量突破100万", "platform": "快手", "link": "https://www.kuaishou.com/f/X-wlNeBCswuy1Px"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "焦景轩", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 7, "plat2": 7, "plat3": 7, "pv": 12821, "lk": 37, "cm": 4, "ratio": 0.0029, "best": {"pv": 3059.0, "title": "马斯克吹过的牛，被吉利圆上了？老外下水实测后当场破防！", "platform": "快手", "link": "https://www.kuaishou.com/f/X-8GFXCwAvex0msr"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "李亚楠", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 12744, "lk": 50, "cm": 5, "ratio": 0.0039, "best": {"pv": 3906.0, "title": "央视探访全域安全中心", "platform": "快手", "link": "https://v.kuaishou.com/JJpX5z39"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "李欣", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 12587, "lk": 113, "cm": 31, "ratio": 0.009, "best": {"pv": 3440.0, "title": "狂卖31万辆！吉利杀疯了", "platform": "快手", "link": "https://v.kuaishou.com/KoL3fDxT"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "黄海施", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 10906, "lk": 77, "cm": 4, "ratio": 0.0071, "best": {"pv": 3614.0, "title": "百米坠崖翻滚，领克 10 守护乘员安全", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/Aown1ox0AP"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "孙语悦", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 10, "plat3": 5, "pv": 10808, "lk": 46, "cm": 9, "ratio": 0.0043, "best": {"pv": 3041.0, "title": "解锁「四大百万」！吉利汽车集团再创新高", "platform": "快手", "link": "https://v.kuaishou.com/JcM95V1a"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "刘政", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 10761, "lk": 76, "cm": 4, "ratio": 0.0071, "best": {"pv": 3638.0, "title": "央视认证的安全汽车", "platform": "快手", "link": "https://v.kuaishou.com/J82pn4NJ"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "王怡龙", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 10556, "lk": 34, "cm": 3, "ratio": 0.0032, "best": {"pv": 3750.0, "title": "车，真能当船开", "platform": "快手", "link": "https://www.kuaishou.com/f/X9XH50ROiRMz101"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王姝懿", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 10552, "lk": 34, "cm": 2, "ratio": 0.0032, "best": {"pv": 4071.0, "title": "马斯克转发的大V来华，被中国车的“水上漂”震住了", "platform": "快手", "link": "https://v.kuaishou.com/KD3ZUrhx"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王玉佳", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 9865, "lk": 68, "cm": 1, "ratio": 0.0069, "best": {"pv": 3642.0, "title": "马斯克承诺车当船没兑现！吉利银河战舰700做到了", "platform": "快手", "link": "https://v.kuaishou.com/Kl2YchsV"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "唐佳惠", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 9175, "lk": 37, "cm": 6, "ratio": 0.004, "best": {"pv": 3254.0, "title": "马斯克画的饼，被吉利量产端上桌", "platform": "快手", "link": "https://v.kuaishou.com/J1vr57Nt"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "李睿之", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 9105, "lk": 114, "cm": 4, "ratio": 0.0125, "best": {"pv": 3009.0, "title": "火力全开！吉利海外销量突破百万再创辉煌", "platform": "快手", "link": "https://v.kuaishou.com/nLs15HKR"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "韩丹", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 8496, "lk": 18, "cm": 3, "ratio": 0.0021, "best": {"pv": 4110.0, "title": "吉利汽车集团达成“四大百万”成就🔥", "platform": "快手", "link": "https://v.kuaishou.com/nqZopUwY"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "张诗晗", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 8085, "lk": 19, "cm": 4, "ratio": 0.0024, "best": {"pv": 3048.0, "title": "吉利汽车集团达成“四大百万”成就", "platform": "快手", "link": "https://v.kuaishou.com/Jrj20eS8"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "冯婧尧", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 7591, "lk": 16, "cm": 2, "ratio": 0.0021, "best": {"pv": 3040.0, "title": "“吉利”的百万大结果 这成绩单够炸", "platform": "快手", "link": "https://v.kuaishou.com/7EfYqoiR"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "姚宇晖", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 6278, "lk": 44, "cm": 12, "ratio": 0.007, "best": {"pv": 3230.0, "title": "图个吉利！这股中国风狠狠吹向海外🌍", "platform": "快手", "link": "https://v.kuaishou.com/JWtgmHDX"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "王子依", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 6032, "lk": 82, "cm": 8, "ratio": 0.0136, "best": {"pv": 1523.0, "title": "吉利汽车集团达成“四大百万”成就", "platform": "抖音", "link": "https://v.douyin.com/eHVcsCnHIC0/"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "武怡坤", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 5944, "lk": 46, "cm": 4, "ratio": 0.0077, "best": {"pv": 1804.0, "title": "#战舰700 #吉利汽车 #特斯拉", "platform": "快手", "link": "https://v.kuaishou.com/JAISY5fX"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "黄旭城", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 4866, "lk": 66, "cm": 6, "ratio": 0.0136, "best": {"pv": 1066.0, "title": "在国外遇见自家同款车，你会多看一眼吗？", "platform": "快手", "link": "https://v.kuaishou.com/Jmc93vZ5"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 1}, {"name": "阮玉洁", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 4738, "lk": 44, "cm": 6, "ratio": 0.0093, "best": {"pv": 3316.0, "title": "吉利实现水路双线，美国博主实测吉利星河战舰700浮水功能#战", "platform": "快手", "link": "https://v.kuaishou.com/JGE19gt9"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王钊冉", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 3256, "lk": 21, "cm": 3, "ratio": 0.0064, "best": {"pv": 1000.0, "title": "特斯拉铁粉来华体验中国车", "platform": "快手", "link": "https://www.kuaishou.com/short-video/3x8xkxe5r8rnp3m?utm_source=video&utm_medium=video&utm_campaign=video"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "徐曼萁", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 1969, "lk": 103, "cm": 11, "ratio": 0.0523, "best": {"pv": 545.0, "title": "刚刚!吉利公布最新销量数据", "platform": "今日头条", "link": "https://m.toutiao.com/is/rXcQWCFm9SY/"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "侯家壮", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 15, "lk": 25, "cm": 15, "ratio": 1.6667, "best": {"pv": 1.0, "title": "吉利汽车“四大百万”里程碑", "platform": "抖音", "link": "https://v.douyin.com/W3Jn-5rjVQI/"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "陈昊", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": true, "plat1": 5, "plat2": 5, "plat3": 5, "pv": 0, "lk": 0, "cm": 0, "ratio": 0, "best": {"pv": 0, "title": "吉利新成就", "platform": "小红书", "link": "https://xhslink.cn/o/5cpYlsnVEAI"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "何芳怡", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 10, "plat3": 0, "pv": 0, "lk": 0, "cm": 0, "ratio": 0, "best": {"pv": 0, "title": "吉利四大百万 海外年度破100万", "platform": "抖音", "link": "https://v.douyin.com/I26b9CzvN3w/"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "侯博", "class": "基础2班", "submitted1": false, "submitted2": false, "submitted3": true, "plat1": 0, "plat2": 0, "plat3": 5, "pv": 0, "lk": 0, "cm": 0, "ratio": 0, "best": {"pv": 0, "title": "吉利汽车", "platform": "抖音", "link": "https://v.douyin.com/L4MC8BKrRaM/"}, "struct": null, "depth": null, "active": null, "final": null, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}], "summary": {"基础1班": {"students": 17, "scored": 0, "avg_final": 0, "avg_struct": 0, "avg_depth": 0, "avg_active": 0, "pv": 180698, "lk": 1370, "cm": 352, "sub1": 17, "sub2": 17, "sub3": 17, "boost": 4}, "基础2班": {"students": 19, "scored": 0, "avg_final": 0, "avg_struct": 0, "avg_depth": 0, "avg_active": 0, "pv": 259317, "lk": 1600, "cm": 173, "sub1": 18, "sub2": 18, "sub3": 18, "boost": 9}}, "platStats": [{"platform": "快手", "rows": 130, "total_pv": 249930.0, "median_pv": 1418.5, "filled": 130}, {"platform": "微信视频号", "rows": 127, "total_pv": 124944.0, "median_pv": 629.0, "filled": 127}, {"platform": "抖音", "rows": 130, "total_pv": 34379.0, "median_pv": 71.5, "filled": 130}, {"platform": "小红书", "rows": 133, "total_pv": 11313.0, "median_pv": 30.0, "filled": 133}, {"platform": "今日头条", "rows": 133, "total_pv": 10519.0, "median_pv": 2.0, "filled": 133}, {"platform": "微博", "rows": 14, "total_pv": 2982.0, "median_pv": 169.5, "filled": 14}, {"platform": "哔哩哔哩", "rows": 20, "total_pv": 2136.0, "median_pv": 134.0, "filled": 20}, {"platform": "西瓜视频", "rows": 14, "total_pv": 1917.0, "median_pv": 141.5, "filled": 14}, {"platform": "皮皮虾", "rows": 14, "total_pv": 1867.0, "median_pv": 123.5, "filled": 14}, {"platform": "懂车帝", "rows": 6, "total_pv": 28.0, "median_pv": 0.0, "filled": 6}, {"platform": "易车", "rows": 3, "total_pv": 0, "median_pv": 0, "filled": 3}, {"platform": "汽车之家", "rows": 3, "total_pv": 0, "median_pv": 0, "filled": 3}], "tagCounts": {"特斯拉铁粉来华体验中国车": 229481, "吉利达成“四大百万”成就": 116331, "央视报道领克10安全移动城堡垒": 94203}, "top10": [{"name": "白元琴", "class": "基础2班", "final": null, "pv": 54537, "reasons": ["总播放5.5万，传播强", "作品获视频号投流加推", "85 条多平台分发"]}, {"name": "蔡嘉淇", "class": "基础1班", "final": null, "pv": 41356, "reasons": ["总播放4.1万，传播强", "作品获视频号投流加推", "126 条多平台分发"]}, {"name": "聂明辉", "class": "基础2班", "final": null, "pv": 33824, "reasons": ["总播放3.4万，传播强", "1 条单条破万", "15 条多平台分发"]}, {"name": "陈淑铃", "class": "基础2班", "final": null, "pv": 22388, "reasons": ["总播放2.2万，传播强", "作品获视频号投流加推", "20 条多平台分发"]}, {"name": "林俊佩", "class": "基础2班", "final": null, "pv": 19444, "reasons": ["1 条单条破万", "15 条多平台分发"]}, {"name": "苏拉", "class": "基础2班", "final": null, "pv": 16622, "reasons": ["作品获视频号投流加推", "15 条多平台分发"]}, {"name": "许忠果", "class": "基础1班", "final": null, "pv": 15491, "reasons": ["15 条多平台分发"]}, {"name": "王源源", "class": "基础1班", "final": null, "pv": 15377, "reasons": ["15 条多平台分发"]}, {"name": "潘玉青", "class": "基础1班", "final": null, "pv": 14791, "reasons": ["15 条多平台分发"]}, {"name": "樊增文", "class": "基础1班", "final": null, "pv": 14640, "reasons": ["15 条多平台分发"]}], "bottom10": [{"name": "侯博", "class": "基础2班", "final": null, "pv": 0, "ai": false, "reasons": ["作业1未提交", "作业2未提交", "总播放仅0，起号弱"]}, {"name": "何芳怡", "class": "基础2班", "final": null, "pv": 0, "ai": false, "reasons": ["作业3未提交", "总播放仅0，起号弱"]}, {"name": "陈昊", "class": "基础1班", "final": null, "pv": 0, "ai": false, "reasons": ["总播放仅0，起号弱"]}, {"name": "侯家壮", "class": "基础1班", "final": null, "pv": 15, "ai": false, "reasons": ["总播放仅15，起号弱"]}, {"name": "徐曼萁", "class": "基础2班", "final": null, "pv": 1969, "ai": false, "reasons": ["总播放仅1969，起号弱"]}, {"name": "王钊冉", "class": "基础1班", "final": null, "pv": 3256, "ai": false, "reasons": ["多项指标偏弱"]}, {"name": "阮玉洁", "class": "基础1班", "final": null, "pv": 4738, "ai": false, "reasons": ["多项指标偏弱"]}, {"name": "黄旭城", "class": "基础1班", "final": null, "pv": 4866, "ai": false, "reasons": ["多项指标偏弱"]}, {"name": "武怡坤", "class": "基础2班", "final": null, "pv": 5944, "ai": false, "reasons": ["多项指标偏弱"]}, {"name": "王子依", "class": "基础1班", "final": null, "pv": 6032, "ai": false, "reasons": ["多项指标偏弱"]}], "aiStudents": [], "dyLinks": {}};
+const TALKS = [];
+const COLORS={blue:'#2563eb',cyan:'#0e9f9f',gold:'#ea580c',red:'#ff6b6b',green:'#0a7d64',purple:'#7c3aed'};
+let curClass='all';
+const charts={};
+function fmt(n){return n>=10000?(n/10000).toFixed(1)+'万':Math.round(n).toLocaleString()}
+function loadEcharts(i,cb){
+  const urls=['echarts.min.js','https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js','https://unpkg.com/echarts@5.5.0/dist/echarts.min.js'];
+  if(window.echarts){cb();return}
+  const s=document.createElement('script');
+  s.src=urls[i];s.onload=cb;s.onerror=()=>{if(i<urls.length-1)loadEcharts(i+1,cb)};
+  document.head.appendChild(s);
+}
+function mk(id){const el=document.getElementById(id);if(charts[id])charts[id].dispose();charts[id]=echarts.init(el);return charts[id]}
+const AX={axisLine:{lineStyle:{color:'#e6ecf5'}},axisLabel:{color:'#5b6f8a'},splitLine:{lineStyle:{color:'#eef2f8'}}};
+function ft(d){return d.filter(x=>curClass==='all'||x.class===curClass)}
+function shortCls(c){return c.replace('基础','')}
+function dyLink(name){const d=DATA.dyLinks[name];return d&&d.url?d.url:''}
+function dyCell(name){
+  const u=dyLink(name);
+  if(u) return `<a href="${u}" target="_blank" rel="noopener" title="打开抖音主页">${name} ↗</a>`;
+  return name;
+}
+function renderKpis(){
+  const dd=ft(DATA.detail);const pv=dd.reduce((a,b)=>a+b.pv,0),lk=dd.reduce((a,b)=>a+b.lk,0),cm=dd.reduce((a,b)=>a+b.cm,0);
+  const s1=dd.filter(x=>x.submitted1).length,s2=dd.filter(x=>x.submitted2).length,s3=dd.filter(x=>x.submitted3||false).length;
+  const avg=dd.filter(x=>x.final>0);const avgF=avg.length?(avg.reduce((a,b)=>a+b.final,0)/avg.length).toFixed(1):'-';
+  const ratio=pv?((lk/pv)*100).toFixed(2):'-';
+  const items=[
+    {l:'参与学生',v:dd.length,d:'1班 + 2班',c:''},
+    {l:'作业1提交',v:s1+'/'+dd.length,d:'吉利达成“四大百万”成就',c:'c2'},
+    {l:'作业2提交',v:s2+'/'+dd.length,d:'特斯拉铁粉来华体验中国车',c:'c2'},
+    {l:'作业3提交',v:s3+'/'+dd.length,d:'央视报道领克10安全移动城堡垒',c:'c2'},
+    {l:'总播放量',v:fmt(pv),d:'三选题合计（表内已填口径）',c:'c3'},
+    {l:'总点赞 / 评论',v:fmt(lk)+' / '+fmt(cm),d:'播赞比 '+ratio+'%',c:'c4'},
+    {l:'破万单条',v:dd.reduce((a,x)=>a+(x.b10k||0),0)+' 条',d:'单条播放 ≥ 1万',c:'c5'},
+    {l:'视频号投流',v:dd.reduce((a,x)=>a+(x.boost||0),0)+' 条',d:'企业投流加推',c:'c6'},
+  ];
+  document.getElementById('kpis').innerHTML=items.map(i=>`<div class="kpi ${i.c}"><div class="l">${i.l}</div><div class="v">${i.v}</div><div class="d">${i.d}</div></div>`).join('');
+}
+function renderBoards(){
+  const good=DATA.top10.filter(x=>curClass==='all'||x.class===curClass);
+  const bad=DATA.bottom10.filter(x=>curClass==='all'||x.class===curClass);
+  const gchips=x=>x.reasons.map(r=>`<span class="chip g">${r}</span>`).join('');
+  const bchips=x=>(x.ai?'<span class="chip ai">AI限流</span>':'')+x.reasons.map(r=>`<span class="chip r">${r}</span>`).join('');
+  const item=(x,i,bad_side)=>`<div class="stu"><div class="rank">${i+1}</div><div class="info">
+      <div class="nm">${dyCell(x.name)}<span class="pill n">${shortCls(x.class)}</span></div>
+      <div class="stat"><span>总播放 <b>${fmt(x.pv)}</b></span><span>点赞 <b>${fmt(x.lk)}</b></span></div>
+      <div class="chips">${bad_side?bchips(x):gchips(x)}</div>
+    </div></div>`;
+  document.getElementById('boards').innerHTML=
+    `<div class="board good"><div class="hd"><span class="ic">🏆</span>播放标杆 · TOP10<span class="n">方法可复制</span></div>${good.map((x,i)=>item(x,i,false)).join('')||'<div class="stu">该班级无数据</div>'}</div>`+
+    `<div class="board bad"><div class="hd"><span class="ic">🔍</span>重点跟进 · BOTTOM10<span class="n">先查缺交，再查制作</span></div>${bad.map((x,i)=>item(x,i,true)).join('')||'<div class="stu">该班级无数据</div>'}</div>`;
+}
+function renderTalks(){
+  document.getElementById('talks').innerHTML=TALKS.map(t=>{
+    const who=dyCell(t.who);
+    const shots=t.shots.map(s=>`<img src="screenshots/${s}.png" alt="对话截图" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()">`).join('');
+    return `<div class="talk">
+    <div class="top"><span class="who">${who}</span><span class="pill n">${t.cls}</span><span class="type">${t.type}</span></div>
+    <div class="body"><div class="left">
+      <div class="dialog">${t.rows.map(r=>`<div class="l ${r[0]}"><span class="role">${r[0].startsWith('stu')?'学生':'督导'}</span><span class="tx">${r[1]}</span></div>`).join('')}</div>
+      <div class="takeaway"><b>为什么典型：</b>${t.take}</div>
+    </div>
+    <div class="shots">${shots || ''}<div class="shot-empty" style="display:none">📷 截图待补</div></div></div>
+  </div>`}).join('');
+}
+function renderVs(){
+  const s=DATA.summary;
+  const rows=[['参与学生','students'],['作业1提交','sub1'],['作业2提交','sub2'],['作业3提交','sub3'],['总播放量·pv'],['总点赞·lk'],['总评论·cm'],['视频号投流·boost']];
+  document.getElementById('vs').innerHTML=`<div class="side"><h3 style="color:var(--blue)">基础1班</h3><table>${rows.map(r=>{const k=r[1]||r[0].split('·')[1];let v=s['基础1班'][k];if(k==='pv'||k==='lk'||k==='cm')v=fmt(v);return `<tr><td>${r[0].split('·')[0]}</td><td>${v}</td></tr>`}).join('')}</table></div><div class="mid">VS</div><div class="side"><h3 style="color:var(--cyan)">基础2班</h3><table>${rows.map(r=>{const k=r[1]||r[0].split('·')[1];let v=s['基础2班'][k];if(k==='pv'||k==='lk'||k==='cm')v=fmt(v);return `<tr><td>${r[0].split('·')[0]}</td><td>${v}</td></tr>`}).join('')}</table></div>`;
+}
+function renderCharts(){
+  const dd=ft(DATA.detail);
+  const s=DATA.summary;
+  const tp=[...dd].sort((a,b)=>b.pv-a.pv).slice(0,15).reverse();
+  mk('c3').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>fmt(v)},grid:{left:80,right:50,top:16,bottom:20},xAxis:{type:'value',...AX,axisLabel:{color:'#5b6f8a',formatter:v=>fmt(v)}},yAxis:{type:'category',data:tp.map(x=>x.name),...AX,axisLabel:{color:'#162c4f'}},series:[{type:'bar',data:tp.map(x=>({value:x.pv,itemStyle:{color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#1d4ed8'},{offset:1,color:'#0e9f9f'}])},label:{show:true,position:'right',color:'#5b6f8a',formatter:p=>fmt(p.value)}})),barMaxWidth:18}]});
+  const ps=[...DATA.platStats].sort((a,b)=>b.median_pv-a.median_pv);
+  mk('c4').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const d=ps[p[0].dataIndex];return d.platform+'<br>单条播放中位数: '+fmt(d.median_pv)+'<br>合计播放: '+fmt(d.total_pv)+'<br>已填数据行: '+d.filled}},grid:{left:90,right:40,top:16,bottom:20},xAxis:{type:'value',...AX},yAxis:{type:'category',data:ps.map(x=>x.platform),...AX,axisLabel:{color:'#162c4f'}},series:[{type:'bar',data:ps.map(x=>x.median_pv),itemStyle:{color:COLORS.gold},barMaxWidth:16,label:{show:true,position:'right',color:'#5b6f8a',formatter:p=>fmt(p.value)}}]});
+  const sc=dd.filter(x=>x.pv>=3000&&x.lk>0).sort((a,b)=>b.ratio-a.ratio).slice(0,15).reverse();
+  mk('c5').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const x=sc[p[0].dataIndex];return `${x.name}<br>播赞比 ${(x.ratio*100).toFixed(2)}%<br>播放 ${fmt(x.pv)} · 点赞 ${fmt(x.lk)} · 评论 ${fmt(x.cm)}`}},grid:{left:90,right:110,top:16,bottom:20},xAxis:{type:'value',...AX,axisLabel:{color:'#5b6f8a',formatter:v=>v+'%'}},yAxis:{type:'category',data:sc.map(x=>x.name),...AX,axisLabel:{color:'#162c4f'}},series:[{type:'bar',barMaxWidth:16,data:sc.map(x=>({value:+(x.ratio*100).toFixed(2),itemStyle:{color:x.class==='基础1班'?'#2563eb':'#0e9f9f'}})),label:{show:true,position:'right',color:'#5b6f8a',formatter:p=>p.value.toFixed(2)+'%（'+fmt(sc[p.dataIndex].pv)+'）'}}]});
+  const tg=Object.entries(DATA.tagCounts);
+  mk('c6').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},grid:{left:170,right:40,top:16,bottom:20},xAxis:{type:'value',minInterval:1,...AX},yAxis:{type:'category',data:tg.map(x=>x[0]).reverse(),...AX,axisLabel:{color:'#162c4f'}},series:[{type:'bar',data:tg.map(x=>x[1]).reverse(),itemStyle:{color:p=>['#ff6b6b','#ea580c','#0a7d64','#2563eb'][p.dataIndex%4]},barMaxWidth:16,label:{show:true,position:'right',color:'#5b6f8a'}}]});
+  Object.values(charts).forEach(c=>c.resize());
+}
+let sortKey='final',sortAsc=false;
+function renderTable(){
+  const q=(document.getElementById('search').value||'').trim().toLowerCase();
+  let dd=ft(DATA.detail).filter(x=>!q||x.name.toLowerCase().includes(q)||(x.nick||'').toLowerCase().includes(q));
+  dd.sort((a,b)=>{const va=a[sortKey],vb=b[sortKey];return (typeof va==='string'?va.localeCompare(vb):(va||0)-(vb||0))*(sortAsc?1:-1)});
+  const cols=[['name','姓名'],['class','班级'],['submitted1','作业1'],['plat1','作业1平台数'],['submitted2','作业2'],['plat2','作业2平台数'],['submitted3','作业3'],['plat3','作业3平台数'],['pv','播放'],['lk','点赞'],['cm','评论'],['ratio','播赞比']];
+  document.getElementById('tbl').innerHTML='<thead><tr>'+cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join('')+'</tr></thead><tbody>'+dd.map(x=>`<tr class="${x.quit?'risk':''}">`+
+    cols.map(c=>{const k=c[0];let v=x[k];
+      if(k==='name')return `<td><b>${dyCell(x.name)}</b>${x.quit?' <span class="pill r">已退出</span>':''}</td>`;
+      if(/submitted/.test(k))return `<td>${v?'<span class="pill g">已交</span>':'<span class="pill r">未交</span>'}</td>`;
+      if(k==='ratio')return `<td>${x.pv?(v*100).toFixed(2)+'%':'-'}</td>`;
+      if(k==='final')return `<td><b>${v||'-'}</b></td>`;
+      return `<td>${v||'-'}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+  document.getElementById('tbl-count').textContent=`共 ${dd.length} 人`;
+  document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=false}renderTable()});
+}
+function renderAll(){renderKpis();renderBoards();renderVs();if(window.echarts)renderCharts();renderTable()}
+document.getElementById('filter').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#filter button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');curClass=e.target.dataset.c;renderAll()});
+document.getElementById('search').addEventListener('input',renderTable);
+/* 点击波纹动效 */
+document.addEventListener('click',e=>{
+  const host=e.target.closest('.kpi,.card,.concl .c,.talk,.ins,.rv,.vs .side,.stu,.shot');
+  if(!host) return;
+  if(getComputedStyle(host).position==='static') host.style.position='relative';
+  host.style.overflow='hidden';
+  const r=host.getBoundingClientRect(), d=Math.max(r.width,r.height);
+  const s=document.createElement('span');s.className='ripple';
+  s.style.width=s.style.height=d+'px';
+  s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
+  host.appendChild(s);setTimeout(()=>s.remove(),520);
+});
+loadEcharts(0,()=>renderCharts());
+renderAll();
+window.addEventListener('resize',()=>Object.values(charts).forEach(c=>c.resize()));
+</script>
+</body>
+</html>

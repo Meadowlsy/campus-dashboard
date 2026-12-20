@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基础1-4班数据看板</title>
+<style>
+:root{
+  --ink:#162c4f; --sub:#5b6f8a; --faint:#8aa0bb;
+  --blue:#2563eb; --blue-d:#1d4ed8;
+  --orange:#ea580c; --orange-d:#c2410c;
+  --teal:#0e9f9f; --teal-d:#0b7f7f;
+  --purple:#7c3aed; --purple-d:#5b21b6;
+  --bg:#f4f6fb; --card:#fff; --line:#e6ecf5;
+  --navy1:#132a4e; --navy2:#1c3f79; --navy3:#2a5aa8;
+  --green:#0a7d64; --shadow:0 4px 18px rgba(22,44,79,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums}
+button{cursor:pointer;font:inherit}
+.hero{background:linear-gradient(115deg,var(--navy1) 0%,var(--navy2) 46%,var(--navy3) 100%);
+  color:#fff;padding:30px clamp(20px,5vw,76px) 26px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-80px;top:-120px;width:420px;height:420px;
+  background:radial-gradient(circle,rgba(120,170,255,.22),transparent 70%);pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:2px;color:#a9c4ea}
+.hero h1{font-size:clamp(22px,3vw,34px);margin:6px 0 8px;font-weight:700;letter-spacing:.5px}
+.hero .sub{color:#c7d8f0;font-size:13px}
+.hero .src{color:#93b2dd;font-size:11.5px;margin-top:6px;max-width:900px}
+.hero .stamp{position:absolute;right:clamp(20px,5vw,76px);top:30px;text-align:right;font-size:11.5px;color:#b9d0ef}
+.hero .stamp b{color:#fff;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:2}
+.chip{border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.08);color:#eaf2ff;
+  padding:6px 14px;border-radius:20px;font-size:12.5px;cursor:pointer;transition:.18s}
+.chip:hover{background:rgba(255,255,255,.2);transform:translateY(-1px)}
+.chip .n{opacity:.7;margin-right:3px}
+.wrap{max-width:1220px;margin:0 auto;padding:0 clamp(16px,3vw,40px)}
+section{padding-top:36px}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sec-h .num{width:24px;height:24px;border-radius:7px;background:var(--navy2);color:#fff;
+  font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.sec-h h2{font-size:19px;margin:0;font-weight:700}
+.sec-h .note{margin-left:auto;font-size:11.5px;color:var(--faint)}
+
+/* 总览条 */
+.overview{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:-14px;position:relative;z-index:3}
+.ov{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
+.ov .k{font-size:11.5px;color:var(--sub)}
+.ov .v{font-size:20px;font-weight:700;margin-top:2px;letter-spacing:-.5px}
+.ov .d{font-size:10.5px;color:var(--faint);margin-top:1px}
+
+/* 班级卡 2x2 */
+.class-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.class-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.class-card .ct{color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.class-card.c1 .ct{background:linear-gradient(100deg,var(--blue),#5b8bff)}
+.class-card.c2 .ct{background:linear-gradient(100deg,var(--teal),#2ec4c4)}
+.class-card.c3 .ct{background:linear-gradient(100deg,var(--orange),#f59e42)}
+.class-card.c4 .ct{background:linear-gradient(100deg,var(--purple),#9b6cf5)}
+.class-card .ct .onair{font-size:11.5px;font-weight:400;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:11px 12px 4px}
+.metric{background:#f6f8fc;border-radius:8px;padding:9px 11px}
+.metric .k{font-size:11px;color:var(--sub)}
+.metric .v{font-size:clamp(16px,2vw,20px);font-weight:700;margin-top:2px;letter-spacing:-.5px}
+.metric .v small{font-size:11px;font-weight:400;color:var(--sub)}
+.submetrics{display:grid;grid-template-columns:repeat(4,1fr);padding:2px 12px 11px}
+.submetric{padding:2px 11px;border-left:1px solid var(--line)}
+.submetric:first-child{border-left:0}
+.submetric .k{font-size:10.5px;color:var(--sub);white-space:nowrap}
+.submetric .v{font-size:12.5px;font-weight:600;color:var(--blue);margin-top:1px;white-space:nowrap}
+.class-card.c2 .submetric .v{color:var(--teal-d)}
+.class-card.c3 .submetric .v{color:var(--orange-d)}
+.class-card.c4 .submetric .v{color:var(--purple-d)}
+.concl-h{padding:8px 16px;font-weight:700;font-size:12.5px;color:#fff}
+.class-card.c1 .concl-h{background:var(--blue)}
+.class-card.c2 .concl-h{background:var(--teal-d)}
+.class-card.c3 .concl-h{background:var(--orange)}
+.class-card.c4 .concl-h{background:var(--purple)}
+.concl-list{margin:0;padding:10px 18px 13px;list-style:none}
+.concl-list li{position:relative;padding-left:14px;margin:4px 0;font-size:12px;color:#405573}
+.concl-list li:before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.class-card.c2 .concl-list li:before{background:var(--teal)}
+.class-card.c3 .concl-list li:before{background:var(--orange)}
+.class-card.c4 .concl-list li:before{background:var(--purple)}
+
+/* 面板/图 */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);align-items:center;margin-bottom:6px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{background:#f2f5fa;border:1px solid var(--line);border-radius:7px;padding:5px 14px;font-size:12px;color:var(--sub)}
+.tabs button.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.chart-box{position:relative;width:100%;height:340px}
+#chart{width:100%;height:100%;display:block;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#132a4e;color:#fff;padding:9px 12px;border-radius:8px;
+  font-size:12px;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;z-index:5;white-space:nowrap}
+.tip b{color:#8fc0ff}
+.note-box{background:#eff5ff;border:1px solid #d8e6ff;border-radius:10px;padding:11px 15px;margin-top:14px;font-size:12.3px;color:#274f8f}
+
+/* 榜单 */
+.rank-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.rank-card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.rank-card .rh{padding:11px 13px;color:#fff;font-weight:700;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.rank-card.c1 .rh{background:var(--blue)} .rank-card.c2 .rh{background:var(--teal-d)}
+.rank-card.c3 .rh{background:var(--orange)} .rank-card.c4 .rh{background:var(--purple)}
+.rank-card .rh small{font-weight:400;font-size:10.5px;opacity:.92}
+.filters{display:flex;gap:5px;padding:9px 10px 2px;flex-wrap:wrap}
+.filters button{background:#f2f5fa;border:1px solid var(--line);border-radius:6px;padding:4px 9px;font-size:11px;color:var(--sub)}
+.filters button.on{background:var(--navy2);color:#fff;border-color:var(--navy2)}
+.rank-list{padding:4px 6px 10px;max-height:520px;overflow:auto}
+.rank-row{display:grid;grid-template-columns:24px 1fr auto;gap:6px;align-items:center;padding:5px 6px;border-bottom:1px solid #f0f3f8;border-radius:6px}
+.rank-row:hover{background:#f7faff}
+.rank-row .idx{color:#9aa9bd;font-size:11px;text-align:center;line-height:19px}
+.rank-row.top1 .idx{background:#e8b733;color:#fff;border-radius:5px;font-weight:700}
+.rank-row.top2 .idx{background:#aab6c6;color:#fff;border-radius:5px;font-weight:700}
+.rank-row.top3 .idx{background:#cd8b52;color:#fff;border-radius:5px;font-weight:700}
+.rank-row .nm{font-size:12px}
+.rank-row .nm .tag{font-size:9px;margin-left:4px;padding:1px 5px;border-radius:4px}
+.tag.out{background:#eef0f3;color:#96a2b3}
+.rank-row .val{font-size:12px;font-weight:600;min-width:56px;text-align:right}
+.bar{height:3px;background:#eef2f8;border-radius:3px;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+.rank-card.c1 .bar i{background:var(--blue)} .rank-card.c2 .bar i{background:var(--teal)}
+.rank-card.c3 .bar i{background:var(--orange)} .rank-card.c4 .bar i{background:var(--purple)}
+
+/* 四周运营趋势 */
+.w4-concl{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.w4-concl .c{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:11px 13px;position:relative;overflow:hidden}
+.w4-concl .c:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--cc,var(--blue))}
+.w4-concl .c .k{font-size:11px;color:var(--sub)}
+.w4-concl .c .v{font-size:20px;font-weight:700;margin-top:3px;letter-spacing:-.5px;color:var(--cc,var(--ink))}
+.w4-concl .c .d{font-size:10.5px;color:var(--faint);margin-top:2px;line-height:1.4}
+.w4-divider{border-top:1px solid var(--line);margin:16px 0 12px}
+.w4-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.w4-fig{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:13px 15px 10px;min-width:0;position:relative}
+.w4-fig .fh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}
+.w4-fig .fh .t{font-size:13.5px;font-weight:700;color:var(--ink)}
+.w4-fig .fh .u{font-size:10.5px;color:var(--faint)}
+.w4-fig .issue{font-size:11.5px;color:#405573;line-height:1.55;margin:3px 0 8px;padding:6px 9px;background:#f2f6fd;border-left:3px solid var(--blue);border-radius:0 6px 6px 0}
+.w4-fig .issue b{color:var(--blue-d);font-weight:700}
+.w4-fig .cb{position:relative;width:100%;height:228px}
+.w4-fig .cb svg{width:100%;height:100%;display:block;overflow:visible}
+.w4-fig .lg{display:flex;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--sub);justify-content:center;margin-top:4px}
+.w4-fig .lg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.w4-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px;font-variant-numeric:tabular-nums}
+.w4-table th,.w4-table td{padding:8px 10px;text-align:right;border-bottom:1px solid #eef2f8}
+.w4-table th{background:#f5f8fc;color:var(--sub);font-weight:500;font-size:11.5px;white-space:nowrap}
+.w4-table th:first-child,.w4-table td:first-child{text-align:left;font-weight:600}
+.w4-table tbody tr:hover{background:#f8fafe}
+.w4-table .tot td{font-weight:700;color:var(--ink);background:#f9fbff}
+.w4-table .mini{font-size:10.5px;color:var(--faint);font-weight:400}
+@media(max-width:900px){.w4-concl{grid-template-columns:repeat(2,1fr)}.w4-grid{grid-template-columns:1fr}.w4-table{display:block;overflow:auto}}
+
+/* 总结 */
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sum-col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+.sum-col h3{margin:0 0 12px;font-size:15px}
+.sum-col.grow h3{color:var(--green)} .sum-col.prob h3{color:var(--orange-d)} .sum-col.plan h3{color:var(--blue)}
+.sum-item{display:grid;grid-template-columns:26px 1fr;gap:8px;margin-bottom:12px}
+.sum-item .no{font-size:11px;font-weight:700;color:var(--faint);padding-top:2px}
+.sum-item .tt{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.sum-item .dd{font-size:12px;color:var(--sub);line-height:1.6}
+footer{text-align:center;color:var(--faint);font-size:11px;padding:34px 0 26px}
+
+@media(max-width:900px){
+  .overview{grid-template-columns:repeat(2,1fr)}
+  .class-grid,.rank-grid{grid-template-columns:1fr 1fr}
+  .sum-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .overview,.class-grid,.rank-grid{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .submetrics{grid-template-columns:repeat(2,1fr);row-gap:8px}
+  .submetric:nth-child(odd){border-left:0}
+  .chart-box{height:280px}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow">2026 校园创客营 · 二期 · 基础1–4班</div>
+  <h1>基础 1–4 班 数据看板</h1>
+  <div class="sub">班级概览 · 播放走势 · 四周运营趋势 · 累计播放倒序 · 总结与计划</div>
+  <div class="src">数据源：腾讯文档「发布数据表」「校园创客二期选题数据台账」· 截至第13次选题 · 累计曝光/点赞/评论/原创/分发均取学生情况表</div>
+  <div class="stamp">数据截至 <b>2026-12-18</b><br>累计第 1–13 次选题</div>
+  <div class="chips">
+    <div class="chip" data-go="sec1"><span class="n">①</span>班级概览</div>
+    <div class="chip" data-go="sec2"><span class="n">②</span>播放走势</div>
+    <div class="chip" data-go="sec3"><span class="n">③</span>四周运营趋势</div>
+    <div class="chip" data-go="sec4"><span class="n">④</span>累计播放倒序</div>
+    <div class="chip" data-go="sec5"><span class="n">⑤</span>总结与计划</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 总览 -->
+  <div class="overview" id="overview"></div>
+
+  <!-- 1 班级概览 -->
+  <section id="sec1">
+    <div class="sec-h"><span class="num">1</span><h2>班级概览</h2><span class="note">主指标为灰卡大数字，次指标为白底小字</span></div>
+    <div class="class-grid" id="classGrid"></div>
+  </section>
+
+  <!-- 2 播放走势 -->
+  <section id="sec2">
+    <div class="sec-h"><span class="num">2</span><h2>播放走势</h2><span class="note">平滑曲线 · 悬停看明细</span></div>
+    <div class="panel">
+      
+      <div class="legend" id="legend"></div>
+      <div class="chart-box">
+        <svg id="chart" viewBox="0 0 1000 340" preserveAspectRatio="none"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="note-box" id="chartNote"></div>
+    </div>
+  </section>
+
+  <!-- 3 四周运营趋势 -->
+  <section id="sec3">
+    <div class="sec-h"><span class="num">3</span><h2>四周运营趋势</h2><span class="note">第1–4周 · 四班统一口径 · 双轴对照</span></div>
+    <div class="panel">
+      <div class="w4-concl" id="w4Concl"></div>
+      <div class="w4-divider"></div>
+      <div class="w4-grid" id="w4Grid"></div>
+      <div class="w4-divider"></div>
+      <table class="w4-table" id="w4Table"></table>
+      <div class="note-box" id="w4Note"></div>
+    </div>
+  </section>
+
+  <!-- 4 累计播放倒序 -->
+  <section id="sec4">
+    <div class="sec-h"><span class="num">4</span><h2>累计播放倒序</h2><span class="note">四班横向对比 · 前三金银铜</span></div>
+    <div class="rank-grid" id="rankGrid"></div>
+  </section>
+
+  <!-- 5 总结与计划 -->
+  <section id="sec5">
+    <div class="sec-h"><span class="num">5</span><h2>总结与计划</h2></div>
+    <div class="sum-grid">
+      <div class="sum-col grow">
+        <h3>成长点</h3>
+        <div class="sum-item"><div class="no">01</div><div><div class="tt">头部拉动明显</div><div class="dd">2班陈淑铃单条 43.6 万成为全营最大爆款；3班许淼苗 203,191 为 3班榜首。四班均跑出了可复用的爆款样板。</div></div></div>
+        <div class="sum-item"><div class="no">02</div><div><div class="tt">封面与 BGM 成主线</div><div class="dd">封面/模板统一成本周主线，快节奏人声 BGM 选择优化，AIGC 工具落地（AI 出封面、PPT 作图）；近 1/3 同学可当日响应。</div></div></div>
+        <div class="sum-item"><div class="no">03</div><div><div class="tt">数据模板成熟</div><div class="dd">账号数据模板逐渐成型；1班 750,464、2班 1,660,821、3班 916,458、4班 787,167，四班口径一致可横向比较。</div></div></div>
+      </div>
+      <div class="sum-col prob">
+        <h3>问题点</h3>
+        <div class="sum-item"><div class="no">01</div><div><div class="tt">头部集中、中段偏薄</div><div class="dd">2班陈淑铃一人累计 729,856，占全班约 44%（变异系数 1.92）；3班 Top5 占 54.1%，成绩靠少数尖子拉动。</div></div></div>
+        <div class="sum-item"><div class="no">02</div><div><div class="tt">出镜人肖像授权</div><div class="dd">3班 5 人视频号未完成实名＋出镜人肖像授权，作品限播、减少推荐、投流审核不通过；1/2班第一周 8/10 低分主因是 AI 素材被限流。</div></div></div>
+        <div class="sum-item"><div class="no">03</div><div><div class="tt">参与规模收窄</div><div class="dd">四班各 25 人名单中，3班退出 6 人、2班退出 7 人、1班退出 4 人、4班退出 2 人；部分同学对数据波动和审核过度焦虑、反复确认。</div></div></div>
+      </div>
+      <div class="sum-col plan">
+        <h3>运营计划</h3>
+        <div class="sum-item"><div class="no">01</div><div><div class="tt">认证闭环 + 限流自检</div><div class="dd">出镜人肖像授权/实名认证、发布前 5 项自检做成清单全员下发，优先完成 3班 5 人认证闭环与存量作品脱敏整改。</div></div></div>
+        <div class="sum-item"><div class="no">02</div><div><div class="tt">抬中部与 1v1 支持</div><div class="dd">对数据焦虑同学提供 1v1 数据解读与审核流程说明；用已验证的 BGM/钩子模板帮中段同学复制头部打法。</div></div></div>
+        <div class="sum-item"><div class="no">03</div><div><div class="tt">补数据 + 稳节奏</div><div class="dd">固定发布窗口，每周日双表填报补齐待回收数据；莎莎老师核实 1/2班在营名单与排期，督导安排针对性支持。</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>2026 三亚学院超吉创客校园孵化营（二期）· 基础 1–4 班数据看板　|　更新于 2026-12-18　|　仅供周会汇报使用</footer>
+</div>
+<script>
+const AUTH={"classes": {"基础 3 班": {"id": "c3", "onair": 17, "total": 25, "pv": 916458, "lk": 5681, "cm": 655, "orig": 181, "dist": 995, "top": ["许淼苗", 203191], "per": 53909, "cv": 0.97, "top1": 22.2, "top5": 54.1, "quit": 6, "concl": "基础 3 班 · 尖子突出，中段偏薄", "points": ["榜首许淼苗 203,191，Top1 占 22.2%、Top5 占 54.1%", "累计播放 916,458，破万作品 13 篇，含 3 班榜首 203,191", "变异系数 0.97、在营 17 人，成绩靠少数尖子拉动"]}, "基础 2 班": {"id": "c2", "onair": 16, "total": 25, "pv": 1660821, "lk": 8283, "cm": 780, "orig": 197, "dist": 1088, "top": ["陈淑铃", 729856], "per": 103801, "cv": 1.92, "top1": 43.9, "top5": 64.8, "quit": 7, "concl": "基础 2 班 · 单条爆款拉动，集中度最高", "points": ["陈淑铃累计 729,856，单条最高 43.6 万；Top1 占 43.9%", "累计播放 1,660,821 为四班最高，人均 103,801", "变异系数 1.92（四班最高），成绩高度依赖头部，中段偏薄"]}, "基础 1 班": {"id": "c1", "onair": 19, "total": 25, "pv": 750464, "lk": 5016, "cm": 938, "orig": 196, "dist": 1145, "top": ["蔡嘉淇", 76938], "per": 39498, "cv": 0.64, "top1": 10.3, "top5": 41.8, "quit": 4, "concl": "基础 1 班 · 分布最均衡，头部不突出", "points": ["榜首蔡嘉淇 76,938，Top1 仅占 10.3%，四班中头部最弱", "累计播放 750,464，人均 39,498；原创 196、分发 1,145 均为四班最多", "变异系数 0.64、Top5 占 41.8%，成绩分布均匀，缺爆款"]}, "基础 4 班": {"id": "c4", "onair": 22, "total": 25, "pv": 787167, "lk": 5323, "cm": 669, "orig": 198, "dist": 995, "top": ["方铭", 66346], "per": 35780, "cv": 0.49, "top1": 8.4, "top5": 38.1, "quit": 2, "concl": "基础 4 班 · 整体均衡，活跃学生更多", "points": ["在营 22 人为四班最多；Top1 仅占 8.4%、变异系数 0.49", "累计播放 787,167，人均 35,780；原创 198 为四班最多", "中位数贴近均值，人人有产出；短板是缺头部爆款"]}}, "ranks": {"c3": {"name": "基础 3 班", "rows": [["许淼苗", 203191, "在营"], ["陆佩炜", 127286, "在营"], ["朱思僮", 57586, "在营"], ["王琪欣", 54322, "在营"], ["周丽", 53445, "在营"], ["任宇璐", 45797, "在营"], ["王韵涵", 42929, "在营"], ["刘一晨", 42252, "在营"], ["王逾勰", 39798, "在营"], ["田浩", 38675, "在营"], ["周晟灿", 38136, "在营"], ["肖剑乔", 36712, "在营"], ["王雅清", 34999, "在营"], ["李志明", 26918, "退出"], ["刘郑婷", 25087, "在营"], ["成涵", 20180, "在营"], ["薛婧奇", 17633, "在营"], ["高若轩", 6509, "在营"], ["符峻熙（退出）", 4601, "退出"], ["李嘉毅（退出）", 402, "退出"], ["符程翔（退出）", 0, "退出"], ["贾晨阳（退出）", 0, "退出"], ["李雨泽（退出）", 0, "退出"], ["石萃壮（退出）", 0, "退出"], ["张以（退出）", 0, "退出"]]}, "c2": {"name": "基础 2 班", "rows": [["陈淑铃", 729856, "在营"], ["白元琴", 99589, "退出"], ["聂明辉", 87331, "在营"], ["王玉佳", 82924, "在营"], ["李欣", 77257, "在营"], ["焦景轩", 55452, "在营"], ["李亚楠", 48045, "在营"], ["唐佳惠", 47821, "在营"], ["苏拉", 47675, "在营"], ["王姝懿", 47192, "在营"], ["徐曼萁", 46064, "在营"], ["姚宇晖", 40558, "在营"], ["黄海施", 40447, "在营"], ["林俊佩", 39828, "在营"], ["何芳怡", 38193, "退出"], ["李睿之", 36563, "在营"], ["王怡龙", 33572, "在营"], ["郭文睿", 25519, "退出"], ["侯博", 18272, "在营"], ["武怡坤", 14950, "退出"], ["郭凤卿（退出）", 3425, "退出"], ["王浩彦（退出）", 288, "退出"], ["马凯淇（退出）", 0, "退出"], ["潘贺荣（退出）", 0, "退出"], ["肖力胜（退出）", 0, "退出"]]}, "c1": {"name": "基础 1 班", "rows": [["蔡嘉淇", 76938, "在营"], ["柴悦", 76009, "在营"], ["潘玉青", 57839, "在营"], ["樊增文", 53738, "在营"], ["黄旭城", 49060, "在营"], ["孙语悦", 44936, "在营"], ["许忠果", 40386, "退出"], ["刘政", 37637, "在营"], ["韩丹", 37614, "在营"], ["王子依", 37242, "在营"], ["阮玉洁", 32791, "在营"], ["冯婧尧", 32299, "在营"], ["王源源", 30808, "在营"], ["张诗晗", 29094, "在营"], ["王钊冉", 28453, "在营"], ["白晓金", 25235, "在营"], ["孙浩然", 21362, "在营"], ["曾袁福（退出）", 18023, "退出"], ["王金玉", 10996, "退出"], ["符秀婷（退出）", 5106, "在营"], ["高文程（退出）", 3402, "退出"], ["侯家壮", 1185, "在营"], ["梅亚峰（退出）", 311, "退出"], ["陈昊", 0, "在营"], ["陈欣（退出）", 0, "退出"]]}, "c4": {"name": "基础 4 班", "rows": [["方铭", 66346, "在营"], ["陈钰", 62017, "在营"], ["杨斯美", 58813, "在营"], ["胡春晓", 57098, "在营"], ["黄锦盈", 55956, "在营"], ["杨禹璁", 55332, "在营"], ["燕佳蕊", 50801, "在营"], ["黄子纯", 47127, "在营"], ["袁宇睿", 46068, "在营"], ["王馨怡", 40918, "在营"], ["肖紫霞", 36527, "在营"], ["陈芊宇", 36280, "在营"], ["袁瑞鸿", 30969, "在营"], ["尹真", 28605, "在营"], ["张慧慧", 26225, "在营"], ["李涵雪", 21876, "在营"], ["张可怡", 21586, "在营"], ["赵昕怡", 20515, "在营"], ["刘赟翱", 13048, "在营"], ["郭扬", 9894, "在营"], ["李媛媛", 1166, "退出"], ["陈泽诚（退出）", 0, "在营"], ["张清婷（退出）", 0, "在营"], ["李华强（退出）", 0, "退出"], ["王诗淳（退出）", 0, "退出"]]}}, "topics": {"labels": ["11/04–11/09", "11/05–11/29", "11/13–11/29", "11/21–11/29", "11/21–12/03", "11/25–12/03", "11/28–12/06", "12/01–12/09", "12/03–12/12", "12/05–12/14", "12/08–12/15", "12/11–12/17", "12/13–12/15"], "names": ["领克03+TCR赛车参与国内首个24H耐力赛", "迪拜豪车租赁热销车型居然是它", "天价车牌不挂欧美豪车 只挂中国车", "领克全系车挑战17项极限安全测试", "极氪8X中东10号车牌价值千万", "澳洲车主一人一狗环澳挑战", "张丰毅广州车展下单极氪9X五座版", "吉利达成“四大百万”成就", "特斯拉铁粉来华体验中国车", "央视报道领克10安全移动城堡垒", "极氪全球交付突破100万辆", "中国车集体入围世界汽车大奖", "领克900L上市"], "series": [{"name": "基础1班", "color": "#2563eb", "data": [61190, 83490, 108201, 65558, 109724, 73329, 92415, 50330, 86387, 43981, 97387, 61793, null]}, {"name": "基础2班", "color": "#0e9f9f", "data": [86074, 108508, 165599, 84449, 758892, 132173, 70055, 66001, 143094, 50222, null, 99015, null]}, {"name": "基础3班", "color": "#ea580c", "data": [61644, 70819, 115822, 46992, 86732, 70253, 141370, 61087, 232901, 35606, 11487, 5286, null]}, {"name": "基础4班", "color": "#7c3aed", "data": [75440, 79749, 122634, 54608, 110362, 56800, 58802, 68142, 105646, 54984, 29565, null, null]}]}};
+const W4={"weeks":[{"label":"第1周","cycle":"11.10-11.16","pv":854822,"posts":890,"stu":89,"eff":960,"lk":4960,"cm":717,"cls":{"c1":{"pv":191691,"posts":242,"stu":24},"c2":{"pv":274107,"posts":215,"stu":22},"c3":{"pv":186641,"posts":216,"stu":21},"c4":{"pv":202383,"posts":217,"stu":22}}},{"label":"第2周","cycle":"11.21-11.28","pv":1317317,"posts":837,"stu":80,"eff":1574,"lk":5630,"cm":472,"cls":{"c1":{"pv":175282,"posts":232,"stu":21},"c2":{"pv":843341,"posts":210,"stu":20},"c3":{"pv":133724,"posts":189,"stu":18},"c4":{"pv":164970,"posts":206,"stu":21}}},{"label":"第3周","cycle":"11.29-12.05","pv":695197,"posts":774,"stu":74,"eff":898,"lk":4719,"cm":555,"cls":{"c1":{"pv":165744,"posts":199,"stu":19},"c2":{"pv":202228,"posts":201,"stu":20},"c3":{"pv":211623,"posts":188,"stu":17},"c4":{"pv":115602,"posts":186,"stu":19}}},{"label":"第4周","cycle":"12.06-12.13","pv":998381,"posts":1297,"stu":72,"eff":770,"lk":5973,"cm":908,"cls":{"c1":{"pv":180698,"posts":371,"stu":17},"c2":{"pv":259317,"posts":356,"stu":19},"c3":{"pv":329594,"posts":287,"stu":18},"c4":{"pv":228772,"posts":283,"stu":18}}}],"full":71,"totalStu":90,"b10k":[["迪拜豪车",2],["天价车牌",12],["领克17项安全",1],["极氪8X千万车牌",11],["环澳",6],["张丰毅车展",6],["吉利四大百万",1],["特斯拉铁粉来华",15],["央视领克10安全",2]]};
+const ORDER=['基础 1 班','基础 2 班','基础 3 班','基础 4 班'];
+const CID={'基础 1 班':'c1','基础 2 班':'c2','基础 3 班':'c3','基础 4 班':'c4'};
+const COLOR={c1:'#2563eb',c2:'#0e9f9f',c3:'#ea580c',c4:'#7c3aed'};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmt(n){return n==null?'—':Number(n).toLocaleString('en-US')}
+
+function renderOverview(){
+  const tot={onair:ORDER.reduce((a,c)=>a+AUTH.classes[c].onair,0),
+    pv:ORDER.reduce((a,c)=>a+AUTH.classes[c].pv,0),
+    orig:ORDER.reduce((a,c)=>a+AUTH.classes[c].orig,0),
+    dist:ORDER.reduce((a,c)=>a+AUTH.classes[c].dist,0)};
+  const items=[
+    ['参与规模',tot.onair+' 人','四班在营合计（各25人名单）'],
+    ['累计播放',(tot.pv/10000).toFixed(1)+' 万','截至第13次选题'],
+    ['原创作品',tot.orig+' 篇','四班合计'],
+    ['全网分发',fmt(tot.dist)+' 条','四班合计'],
+    ['选题进度','第 13 次','1–13 次已发布']
+  ];
+  document.getElementById('overview').innerHTML=items.map(x=>
+    `<div class="ov"><div class="k">${x[0]}</div><div class="v">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
+}
+function renderClasses(){
+  document.getElementById('classGrid').innerHTML=ORDER.map(cls=>{
+    const v=AUTH.classes[cls],id=CID[cls];
+    return `<div class="class-card ${id}">
+      <div class="ct"><span>${cls}</span><span class="onair">在营 ${v.onair} / ${v.total} 人</span></div>
+      <div class="metrics">
+        <div class="metric"><div class="k">累计播放量</div><div class="v">${fmt(v.pv)}</div></div>
+        <div class="metric"><div class="k">原创 / 分发</div><div class="v">${v.orig} <small>/ ${fmt(v.dist)}</small></div></div>
+        <div class="metric"><div class="k">累计点赞 / 评论</div><div class="v">${fmt(v.lk)} <small>/ ${fmt(v.cm)}</small></div></div>
+        <div class="metric"><div class="k">在营人均播放</div><div class="v">${fmt(v.per)}</div></div>
+      </div>
+      <div class="submetrics">
+        <div class="submetric"><div class="k">在营 / 退出</div><div class="v">${v.onair} / ${v.quit} 人</div></div>
+        <div class="submetric"><div class="k">累计播放榜首</div><div class="v">${v.top[0]} · ${fmt(v.top[1])}</div></div>
+        <div class="submetric"><div class="k">变异系数 / Top1</div><div class="v">${v.cv} / ${v.top1}%</div></div>
+        <div class="submetric"><div class="k">Top5 占比</div><div class="v">${v.top5}%</div></div>
+      </div>
+      <div class="concl-h">${v.concl}</div>
+      <ul class="concl-list">${v.points.map(p=>`<li>${p}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
+}
+function smoothPath(pts){
+  if(pts.length<2) return '';
+  let d=`M ${pts[0][0]} ${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;
+    const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+    const c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+    d+=` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2[0]} ${p2[1]}`;
+  }
+  return d;
+}
+function drawChart(){
+  const data=AUTH.topics;
+  const svg=document.getElementById('chart');
+  const W=1000,H=340,pad={l:56,r:18,t:16,b:46};
+  const iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  const all=data.series.flatMap(s=>s.data).filter(v=>v!=null);
+  const yMax=Math.ceil(Math.max(...all)/100000)*100000;
+  const n=data.labels.length;
+  const x=i=>pad.l+(iw/(n-1))*i;
+  const y=v=>pad.t+ih-(v/yMax)*ih;
+  let g='';
+  const step=yMax/5;
+  for(let v=0;v<=yMax;v+=step){
+    const yy=y(v);
+    g+=`<line x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}" stroke="#eef2f8"/>`;
+    g+=`<text x="${pad.l-8}" y="${yy+4}" text-anchor="end" fill="#93a3b8" font-size="11">${v===0?'0':(v/10000)+'万'}</text>`;
+  }
+  data.labels.forEach((lb,i)=>{
+    g+=`<text x="${x(i)}" y="${H-26}" text-anchor="middle" fill="#93a3b8" font-size="10.5">第${i+1}次</text>`;
+    g+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" fill="#b3c0d0" font-size="9.5">${lb}</text>`;
+  });
+  data.series.forEach((s,si)=>{
+    // 按连续段画平滑曲线（断点断开）
+    let seg=[];
+    s.data.forEach((v,i)=>{
+      if(v==null){ if(seg.length>1) g+=pathOf(seg,s.color); seg=[]; }
+      else seg.push([x(i),y(v)]);
+    });
+    if(seg.length>1) g+=pathOf(seg,s.color);
+    s.data.forEach((v,i)=>{
+      if(v==null) return;
+      g+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.6" fill="#fff" stroke="${s.color}" stroke-width="2" data-si="${si}" data-i="${i}" style="cursor:pointer"/>`;
+    });
+  });
+  function pathOf(pts,color){return `<path d="${smoothPath(pts)}" fill="none" stroke="${color}" stroke-width="2.4"/>`}
+  svg.innerHTML=g;
+  document.getElementById('legend').innerHTML=data.series.map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')+
+    '<span style="color:#9aa9bd">断点 = 该班该次数据未提报/待回收</span>';
+  document.getElementById('chartNote').innerHTML='走势说明 · 四班按 13 次选题累计：2班第5次「极氪8X千万车牌」758,892 为全场峰值；3班第9次「特斯拉铁粉来华」232,901；第11–13 次部分班级数据未提报或作品刚发布，图上以断点呈现。曲线为平滑连线，中间过程不代表逐日数据。';
+  const tip=document.getElementById('tip');
+  svg.querySelectorAll('circle').forEach(c=>{
+    c.addEventListener('mousemove',e=>{
+      const si=+c.dataset.si,i=+c.dataset.i,s=data.series[si];
+      tip.innerHTML=`<b>${s.name} · 第${i+1}次</b><br>${esc(data.names[i])}<br>播放 ${fmt(s.data[i])}`;
+      const r=svg.getBoundingClientRect();
+      tip.style.left=(e.clientX-r.left+12)+'px';
+      tip.style.top=(e.clientY-r.top-10)+'px';
+      tip.style.opacity=1;
+    });
+    c.addEventListener('mouseleave',()=>tip.style.opacity=0);
+  });
+}
+/* ============ 四周运营趋势（四班统一口径） ============ */
+const W4PAIRS={
+  ps:{bar:'posts',barName:'发布篇次',line:'stu',lineName:'参与人数',title:'发布篇次 × 参与人数',
+    issue:'第4周发布1297篇为四周最高，同期参与人数降到72人为最低；发文量在涨，参与人数反向下滑。'},
+  pe:{bar:'pv',barName:'累计播放',line:'eff',lineName:'单篇均播放',title:'累计播放 × 单篇均播放',
+    issue:'第2周播放131.7万、单篇均播放1574均为四周最高；第4周篇次1297但单篇均播放仅770，播放靠少数爆款拉动。'}
+};
+function w4fmt(n){return n==null?'—':Number(n).toLocaleString('en-US')}
+function renderW4Concl(){
+  const W=W4.weeks;
+  const totPv=W.reduce((a,x)=>a+x.pv,0);
+  const peak=W.reduce((a,b)=>b.pv>a.pv?b:a);
+  const last=W[3],first=W[0];
+  const b10=W4.b10k.slice().sort((a,b)=>b[1]-a[1])[0];
+  const items=[
+    ['参与规模',first.stu+' → '+last.stu+' 人','四周持续收窄 · 全程参与 '+W4.full+'/'+W4.totalStu+' 人','var(--blue)'],
+    ['四周累计播放',(totPv/10000).toFixed(1)+' 万','四班合计 · 第1–4周','var(--teal)'],
+    ['单周播放峰值',(peak.pv/10000).toFixed(1)+' 万',peak.label+' · 极氪8X千万车牌题带动','var(--orange)'],
+    ['第4周篇次最高',last.posts+' 篇','单篇均播放 '+w4fmt(last.eff)+'，四周最低','var(--purple)'],
+    ['单题破万人数峰值',b10[1]+' 人',b10[0]+' · 按人合并同题全平台','var(--green)']
+  ];
+  document.getElementById('w4Concl').innerHTML=items.map(x=>
+    `<div class="c" style="--cc:${x[3]}"><div class="k">${x[0]}</div><div class="v">${x[1]}</div><div class="d">${x[2]}</div></div>`).join('');
+  document.getElementById('w4Note').innerHTML='口径说明 · 第1–4周五张原始发布表按四班统一聚合，图中为四班合计：柱=发布篇次/累计播放（左轴），曲线=参与人数/单篇均播放（右轴）。参与人数为当周有发布登记的学生数，篇次为登记行数（含未回填播放），播放量仅计已回填记录，单篇均播放=已填播放÷篇次。各题破万人数按同一学生同题全平台播放合计≥1万计1人。';
+}
+function valOfWeek(w,mode,cls){
+  const x=W4.weeks[w];
+  if(cls){const c=x.cls[cls];return mode==='eff'?(c.pv/Math.max(c.posts,1)):c[mode]}
+  if(mode==='eff')return x.eff;
+  return x[mode];
+}
+function drawPairChart(key,svgId,tipId){
+  const cfg=W4PAIRS[key];
+  const svg=document.getElementById(svgId),tip=document.getElementById(tipId);
+  const W=560,H=232,pad={l:52,r:52,t:16,b:34};
+  const iw=W-pad.l-pad.r,ih=H-pad.t-pad.b;
+  const bars=[0,1,2,3].map(w=>valOfWeek(w,cfg.bar));
+  const lines=[0,1,2,3].map(w=>valOfWeek(w,cfg.line));
+  const niceMax=a=>{const m=Math.max(...a,1);const mag=Math.pow(10,Math.floor(Math.log10(m)));return Math.ceil(m/mag*2)/2*mag};
+  const bMax=niceMax(bars),lMax=niceMax(lines);
+  const slot=iw/4,bw=slot*0.46;
+  const cx=i=>pad.l+slot*(i+0.5);
+  const yb=v=>pad.t+ih-(v/bMax)*ih;
+  const yl=v=>pad.t+ih-(v/lMax)*ih;
+  const fmtAx=(v,isBar)=>isBar?(cfg.bar==='pv'?(v>=10000?(v/10000)+'万':Math.round(v)):Math.round(v)):Math.round(v);
+  let g='';
+  for(let k=0;k<=4;k++){
+    const yy=pad.t+ih-(ih/4)*k;
+    g+=`<line x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}" stroke="#eef2f8"/>`;
+    g+=`<text x="${pad.l-6}" y="${yy+4}" text-anchor="end" fill="#93a3b8" font-size="9.5">${fmtAx(bMax*k/4,true)}</text>`;
+    g+=`<text x="${W-pad.r+6}" y="${yy+4}" text-anchor="start" fill="#c2885a" font-size="9.5">${fmtAx(lMax*k/4,false)}</text>`;
+  }
+  bars.forEach((v,i)=>{
+    const bx=cx(i)-bw/2,by=yb(v),bh=pad.t+ih-by;
+    g+=`<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="#2563eb" opacity="0.82" data-i="${i}" style="cursor:pointer"/>`;
+    g+=`<text x="${cx(i)}" y="${(by-5).toFixed(1)}" text-anchor="middle" fill="#1d4ed8" font-size="10" font-weight="600">${cfg.bar==='pv'?(v/10000).toFixed(1)+'万':w4fmt(v)}</text>`;
+  });
+  const pts=lines.map((v,i)=>[cx(i),yl(v)]);
+  g+=`<path d="${smoothPath(pts)}" fill="none" stroke="#ea580c" stroke-width="2.6"/>`;
+  pts.forEach((pt,i)=>{
+    g+=`<circle cx="${pt[0]}" cy="${pt[1]}" r="4.2" fill="#fff" stroke="#ea580c" stroke-width="2.2" data-i="${i}" style="cursor:pointer"/>`;
+    g+=`<text x="${pt[0]}" y="${(pt[1]-10).toFixed(1)}" text-anchor="middle" fill="#c2410c" font-size="10" font-weight="600">${w4fmt(Math.round(lines[i]))}</text>`;
+  });
+  W4.weeks.forEach((wk,i)=>{
+    g+=`<text x="${cx(i)}" y="${H-12}" text-anchor="middle" fill="#8aa0bb" font-size="10.5">${wk.label}</text>`;
+  });
+  svg.innerHTML=g;
+  const show=i=>{
+    const wk=W4.weeks[i];
+    tip.innerHTML=`<b>${wk.label} · 四班合计</b><br><span style="color:#8fc0ff">■</span> ${cfg.barName} ${w4fmt(bars[i])}<br><span style="color:#ffb27a">●</span> ${cfg.lineName} ${w4fmt(Math.round(lines[i]))}`;
+  };
+  svg.querySelectorAll('[data-i]').forEach(el=>{
+    el.addEventListener('mousemove',e=>{
+      show(+el.dataset.i);
+      const r=svg.getBoundingClientRect();
+      tip.style.left=(e.clientX-r.left+12)+'px';tip.style.top=(e.clientY-r.top-10)+'px';tip.style.opacity=1;
+    });
+    el.addEventListener('mouseleave',()=>tip.style.opacity=0);
+  });
+}
+function renderW4Grid(){
+  document.getElementById('w4Grid').innerHTML=Object.keys(W4PAIRS).map(k=>{
+    const c=W4PAIRS[k];
+    return `<div class="w4-fig">
+      <div class="fh"><span class="t">${c.title}</span><span class="u">柱=${c.barName} · 线=${c.lineName}</span></div>
+      <div class="issue"><b>核心问题 · </b>${c.issue}</div>
+      <div class="cb"><svg id="w4c_${k}" viewBox="0 0 560 232" preserveAspectRatio="none"></svg><div class="tip" id="w4t_${k}"></div></div>
+      <div class="lg"><span><i style="background:#2563eb"></i>${c.barName}（左轴）</span><span><i style="background:#ea580c"></i>${c.lineName}（右轴）</span></div>
+    </div>`;
+  }).join('');
+  Object.keys(W4PAIRS).forEach(k=>drawPairChart(k,'w4c_'+k,'w4t_'+k));
+}
+function renderW4Table(){
+  const W=W4.weeks;
+  const sum=k=>W.reduce((a,x)=>a+x[k],0);
+  const rows=[
+    ['累计播放',...W.map(x=>(x.pv/10000).toFixed(1)+'万'),(sum('pv')/10000).toFixed(1)+'万'],
+    ['发布篇次',...W.map(x=>x.posts),sum('posts')],
+    ['参与人数',...W.map(x=>x.stu),'全程 '+W4.full+' 人'],
+    ['单篇均播放',...W.map(x=>x.eff),Math.round(sum('pv')/sum('posts'))]
+  ];
+  let h='<thead><tr><th>四班合计指标</th>'+W.map(x=>`<th>${x.label}<span class="mini"> ${x.cycle}</span></th>`).join('')+'<th>四周合计</th></tr></thead><tbody>';
+  rows.forEach(r=>{h+='<tr>'+r.map(v=>`<td>${v}</td>`).join('')+'</tr>'});
+  h+='</tbody>';
+  document.getElementById('w4Table').innerHTML=h;
+}
+function renderW4(){
+  renderW4Concl();renderW4Grid();renderW4Table();
+}
+
+function renderRanks(){
+  document.getElementById('rankGrid').innerHTML=ORDER.map(cls=>{
+    const id=CID[cls],rows=AUTH.ranks[id].rows;
+    return `<div class="rank-card ${id}">
+      <div class="rh"><span>${cls} · 累计播放倒序</span><small>共 ${rows.length} 人</small></div>
+      <div class="filters" data-k="${id}"><button class="on" data-f="all">全部</button><button data-f="on">仅在营</button></div>
+      <div class="rank-list" id="rank-${id}"></div>
+    </div>`;
+  }).join('');
+  ORDER.forEach(cls=>fillRank(CID[cls],'all'));
+  document.querySelectorAll('.filters').forEach(box=>{
+    box.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+      box.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on'); fillRank(box.dataset.k,b.dataset.f);
+    }));
+  });
+}
+function fillRank(k,mode){
+  const rows=AUTH.ranks[k].rows.filter(x=>mode==='all'||x[2]==='在营');
+  const max=Math.max(...rows.map(x=>x[1]))||1;
+  document.getElementById('rank-'+k).innerHTML=rows.map((x,i)=>{
+    const cls=i===0?'top1':i===1?'top2':i===2?'top3':'';
+    const out=x[2]==='退出'?'<span class="tag out">退出</span>':'';
+    return `<div class="rank-row ${cls}">
+      <div class="idx">${i+1}</div>
+      <div><div class="nm">${esc(x[0])}${out}</div><div class="bar"><i style="width:${x[1]/max*100}%"></i></div></div>
+      <div class="val">${fmt(x[1])}</div>
+    </div>`;
+  }).join('');
+}
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  document.getElementById(c.dataset.go).scrollIntoView({behavior:'smooth',block:'start'});
+}));
+renderOverview(); renderClasses(); renderRanks(); drawChart(); renderW4();
+
+</script>
+</body>
+</html>

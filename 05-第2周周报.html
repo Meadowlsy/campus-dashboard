@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第二周运营看板 · 三亚学院校园创客营（基础1、2班）</title>
+<style>
+:root{
+  --bg:#f4f6fb; --panel:#ffffff; --panel2:#f6f8fc; --line:#e6ecf5;
+  --tx:#162c4f; --tx2:#5b6f8a; --tx3:#8aa0bb;
+  --blue:#2563eb; --cyan:#0e9f9f; --gold:#ea580c; --red:#ff6b6b; --green:#0a7d64; --purple:#7c3aed;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 60px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px;margin-bottom:24px}
+h1{font-size:25px;font-weight:700;letter-spacing:.5px}
+.sub{color:var(--tx2);font-size:12.5px;margin-top:6px;line-height:1.7}
+.sub b{color:var(--gold)}
+.filter{margin-left:auto;display:flex;gap:8px}
+.filter button{background:var(--panel2);border:1px solid var(--line);color:var(--tx2);padding:7px 16px;border-radius:8px;cursor:pointer;font-size:13px;transition:all .2s ease}
+.filter button:hover{border-color:var(--blue);color:var(--tx);transform:translateY(-1px)}
+.filter button.on{background:var(--blue);border-color:var(--blue);color:#fff;transform:none}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.kpi{background:linear-gradient(160deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden;cursor:pointer;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.kpi:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 12px 28px rgba(79,140,255,.18)}
+.kpi:active{transform:translateY(-1px) scale(.98)}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);transition:width .22s ease}
+.kpi:hover::after{width:5px}
+.kpi.c2::after{background:var(--cyan)}.kpi.c3::after{background:var(--gold)}.kpi.c4::after{background:var(--red)}.kpi.c5::after{background:var(--green)}.kpi.c6::after{background:var(--purple)}
+.kpi .v{font-size:24px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--tx2);font-size:12px}
+.kpi .d{color:var(--tx3);font-size:11px;margin-top:3px}
+.sec{margin-top:34px}
+.sec h2{font-size:17px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.sec h2::before{content:"";width:4px;height:16px;background:var(--blue);border-radius:2px}
+.sec .desc{color:var(--tx3);font-size:12px;margin-bottom:14px}
+.charts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:860px){.charts{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover{transform:translateY(-3px);border-color:#cbd8ea;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.card:active{transform:translateY(-1px) scale(.995)}
+.card h3{font-size:14px;font-weight:600;color:var(--tx2);margin-bottom:8px}
+.chart{width:100%;height:320px}
+/* 结论模块化：大数字 + 短标题 */
+.concl{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:1080px){.concl{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+.concl .c{border-radius:var(--radius);padding:20px 18px 16px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden;cursor:pointer;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.concl .c:hover{transform:translateY(-5px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+.concl .c:active{transform:translateY(-2px) scale(.98)}
+.concl .c .big{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.concl .c h4{font-size:13.5px;margin:8px 0 6px;line-height:1.5;font-weight:600}
+.concl .c p{color:var(--tx2);font-size:12px;line-height:1.7}
+.concl .c.b1 .big{color:var(--cyan)} .concl .c.b2 .big{color:var(--green)}
+.concl .c.b3 .big{color:var(--red)} .concl .c.b4 .big{color:var(--gold)} .concl .c.b5 .big{color:var(--purple)}
+.concl .c.b1{border-top:2px solid var(--cyan)} .concl .c.b2{border-top:2px solid var(--green)}
+.concl .c.b3{border-top:2px solid var(--red)} .concl .c.b4{border-top:2px solid var(--gold)}
+.concl .c.b5{border-top:2px solid var(--purple)}
+/* 学生分层榜 */
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.boards{grid-template-columns:1fr}}
+.board{border-radius:var(--radius);border:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.board .hd{padding:14px 18px;font-weight:700;display:flex;align-items:center;gap:10px;font-size:14.5px}
+.board.good .hd{background:rgba(93,211,158,.08);border-bottom:1px solid var(--line)}
+.board.good .hd .ic{color:var(--green)}
+.board.bad .hd{background:rgba(255,107,107,.08);border-bottom:1px solid var(--line)}
+.board.bad .hd .ic{color:var(--red)}
+.board .hd .n{margin-left:auto;font-size:11.5px;color:var(--tx3);font-weight:400}
+.stu{display:flex;gap:14px;padding:14px 18px;border-top:1px solid var(--line);align-items:flex-start;cursor:pointer;transition:background .2s ease,transform .2s ease}
+.stu:hover{background:rgba(255,255,255,.03);transform:translateX(4px)}
+.stu:active{background:rgba(255,255,255,.05)}
+.board.good .stu:first-of-type,.board.bad .stu:first-of-type{border-top:none}
+.stu .rank{font-size:17px;font-weight:800;width:30px;flex-shrink:0;text-align:center;opacity:.9;font-variant-numeric:tabular-nums}
+.board.good .rank{color:var(--green)} .board.bad .rank{color:var(--red)}
+.stu .info{flex:1;min-width:0}
+.stu .nm{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stu .nm a{color:var(--tx);border-bottom:1px dashed var(--tx3);text-decoration:none;transition:all .2s ease}
+.stu .nm a:hover{color:var(--blue);border-color:var(--blue)}
+.stu .stat{display:flex;gap:14px;margin-top:6px;font-size:11.5px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.stu .stat b{color:var(--tx);font-size:13px}
+.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:3px 10px;border-radius:14px;font-size:11px;line-height:1.4;transition:transform .15s ease}
+.chip:hover{transform:translateY(-1px)}
+.chip.g{background:rgba(93,211,158,.13);color:var(--green);border:1px solid rgba(93,211,158,.25)}
+.chip.r{background:rgba(255,107,107,.13);color:var(--red);border:1px solid rgba(255,107,107,.25)}
+.chip.n{background:var(--panel2);color:var(--tx2);border:1px solid var(--line)}
+.chip.ai{background:rgba(255,107,107,.2);color:#c2410c;border:1px solid rgba(255,107,107,.4);font-weight:600}
+/* 典型对话 */
+.talks{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.talk{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.talk:hover{transform:translateY(-4px);border-color:#cbd8ea;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.talk .top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.talk .top .who{font-size:15.5px;font-weight:700}
+.talk .top .who a{color:var(--tx)}
+.talk .top .who a:hover{color:var(--blue)}
+.talk .type{margin-left:auto;padding:3px 12px;border-radius:14px;font-size:11px;background:rgba(79,140,255,.13);color:var(--blue);border:1px solid rgba(79,140,255,.3);white-space:nowrap}
+.talk .body{display:flex;gap:14px;align-items:flex-start}
+.talk .left{flex:1;min-width:0}
+.talk .shots{width:300px;flex-shrink:0;max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;border-radius:10px}
+.talk .shots img{width:100%;border-radius:10px;display:block}
+.talk .shots::-webkit-scrollbar{width:6px}
+.talk .shots::-webkit-scrollbar-thumb{background:#e6ecf5;border-radius:3px}
+.dialog{background:var(--panel2);border-radius:10px;padding:14px;font-size:12.5px;line-height:1.9}
+.dialog .l{margin:2px 0;display:flex;gap:8px}
+.dialog .l .role{flex-shrink:0;font-size:11px;padding:1px 8px;border-radius:8px;height:fit-content;margin-top:2px}
+.dialog .l.me .role{background:rgba(79,140,255,.15);color:var(--blue)}
+.dialog .l.stu .role{background:var(--panel);color:var(--tx2);border:1px solid var(--line)}
+.dialog .l .tx{color:var(--tx);flex:1}
+.dialog .l.key .tx{color:var(--gold)}
+.takeaway{margin-top:12px;padding:10px 14px;border-left:3px solid var(--green);background:rgba(93,211,158,.06);border-radius:0 10px 10px 0;font-size:12.5px;color:var(--tx2);line-height:1.7}
+.takeaway b{color:var(--green)}
+.shots .shot-empty{border:1.5px dashed #cbd8ea;border-radius:10px;padding:40px 26px;text-align:center;color:var(--tx3);font-size:12px}
+.shots.empty .shot-empty{display:block!important}
+.shot:hover{border-color:var(--blue);color:var(--tx2);background:rgba(79,140,255,.04)}
+.shot img{max-width:100%;border-radius:8px;display:block}
+/* 对比 */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+@media(max-width:800px){.vs{grid-template-columns:1fr}.vs .mid{justify-content:center;padding:4px 0}}
+.vs .side{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;transition:transform .22s ease,border-color .22s ease}
+.vs .side:hover{transform:translateY(-3px);border-color:#cbd8ea}
+.vs .mid{display:flex;align-items:center;color:var(--tx3);font-weight:700;font-size:18px}
+.vs table{width:100%;border-collapse:collapse;margin-top:10px}
+.vs td{padding:7px 4px;border-bottom:1px solid var(--line);font-size:13px;transition:background .15s ease}
+.vs tr:hover td{background:rgba(255,255,255,.03)}
+.vs td:first-child{color:var(--tx2)}
+.vs td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+/* 表格 */
+.tbl-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.toolbar{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}
+.toolbar input{background:var(--panel2);border:1px solid var(--line);color:var(--tx);padding:7px 12px;border-radius:8px;font-size:13px;width:220px;outline:none;transition:border-color .2s ease}
+.toolbar input:focus{border-color:var(--blue)}
+.tbl-scroll{overflow:auto;max-height:640px}
+table.data{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+table.data th{position:sticky;top:0;background:var(--panel2);color:var(--tx2);padding:9px 10px;text-align:left;cursor:pointer;user-select:none;z-index:2;transition:color .15s ease}
+table.data th:hover{color:var(--blue)}
+table.data td{padding:8px 10px;border-bottom:1px solid var(--line);transition:background .15s ease}
+table.data tr:hover td{background:rgba(79,140,255,.07)}
+table.data tr.risk td{background:rgba(255,107,107,.06)}
+table.data a{color:var(--tx);transition:color .15s ease}
+table.data a:hover{color:var(--blue)}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px}
+.pill.g{background:rgba(93,211,158,.15);color:var(--green)}
+.pill.r{background:rgba(255,107,107,.15);color:var(--red)}
+.pill.n{background:var(--panel2);color:var(--tx3)}
+/* 洞察 */
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ins{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;transition:transform .22s ease,border-color .22s ease}
+.ins:hover{transform:translateY(-3px);border-color:#cbd8ea}
+.ins h4{font-size:13px;margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.ins ul{padding-left:18px;color:var(--tx2);font-size:12.5px;line-height:1.9}
+.ins.good h4{color:var(--green)}.ins.warn h4{color:var(--gold)}.ins.bad h4{color:var(--red)}.ins.next h4{color:var(--blue)}
+.review-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.rv{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;transition:transform .2s ease,border-color .2s ease}
+.rv:hover{transform:translateY(-3px);border-color:#cbd8ea}
+.rv .hd{display:flex;justify-content:space-between;margin-bottom:6px;color:var(--tx2);font-size:11.5px}
+.rv .tx{color:var(--tx);line-height:1.6}
+.rv .tx.hl{color:var(--gold)}
+footer{margin-top:40px;color:var(--tx3);font-size:11.5px;text-align:center;line-height:2}
+a{color:var(--blue);text-decoration:none}
+/* 点击波纹 */
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.14);transform:scale(0);animation:rip .5s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(3);opacity:0}}
+@media(max-width:640px){
+  .wrap{padding:20px 14px 40px}
+  h1{font-size:20px}
+  .filter{margin-left:0}
+  .talks{grid-template-columns:1fr}
+  .kpi .v{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>第二周运营看板 · 基础1班 & 基础2班</h1>
+      <div class="sub">2026 三亚学院超吉创客校园孵化营（二期）｜评选周期 <b>11.21 – 11.28</b>｜本周实战「领克全系车挑战17项极限安全测试」+「极氪8X中东10号车牌价值千万」｜企业评分：内容结构40 + 观点深度30 + 学习积极度30（覆盖极氪8X选题）｜「建议」列共性问题见下方图表</div>
+    </div>
+    <div class="filter" id="filter">
+      <button data-c="all" class="on">全部</button>
+      <button data-c="基础1班">1班</button>
+      <button data-c="基础2班">2班</button>
+    </div>
+  </header>
+
+  <div class="sec" style="margin-top:8px">
+    <h2>核心结论</h2>
+    <div class="desc">先看结论，再往下看数据支撑</div>
+    <div class="concl">
+      <div class="c b1"><div class="big">42.6<span style="font-size:15px;color:var(--tx3)"> vs </span>34.4</div><h4>2班领先1班</h4><p>平均总分 2班 42.6 / 1班 34.4，差距主要在内容结构（35.2 vs 28.2）</p></div>
+      <div class="c b2"><div class="big">49.5<span style="font-size:15px;color:var(--tx3)"> 分</span></div><h4>黄旭城居首</h4><p>前三：黄旭城 49.5、李欣 49.0、聂明辉 48.5</p></div>
+      <div class="c b3"><div class="big">20<span style="font-size:15px;color:var(--tx3)"> 人</span></div><h4>信息密度与重点前置被点名最多</h4><p>企业「建议」列覆盖 39 人；最高频为「信息密度与重点前置」20 人次，其次「字幕字号与安全区」17 人次</p></div>
+      <div class="c b4"><div class="big">101.9<span style="font-size:15px;color:var(--tx3)"> 万</span></div><h4>总播放量</h4><p>作业1 缺交 0 人、作业2 缺交 1 人；全周平均总分 38.4，与第一周（32.9）同口径可比</p></div>
+      <div class="c b5"><div class="big">3<span style="font-size:15px;color:var(--tx3)"> 人</span></div><h4>总分 &lt;20 待回访</h4><p>侯家壮 18.0、王金玉 17.0、陈昊 6.0；获第二周卷王/爆款之星 5 人</p></div>
+    </div>
+  </div>
+
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="sec">
+    <h2>学生分层 · 标杆与重点跟进</h2>
+    <div class="desc">按企业评分总分排名；左列学标杆的方法，右列逐人定位问题</div>
+    <div class="boards" id="boards"></div>
+  </div>
+
+
+  <div class="sec">
+    <h2>班级对比</h2>
+    <div class="desc">2班三项指标全面领先；1班两极分化明显（最高 44.5 / 多人低于 20）</div>
+    <div class="vs" id="vs"></div>
+  </div>
+
+  <div class="sec">
+    <h2>评分分析</h2>
+    <div class="desc">总分 = 内容结构(40) + 观点深度(30) + 学习积极度(30)，仅企业方评分</div>
+    <div class="charts">
+      <div class="card"><h3>总分 TOP15（按维度拆解）</h3><div id="c1" class="chart"></div></div>
+      <div class="card"><h3>两班三维度平均分</h3><div id="c2" class="chart"></div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>传播数据分析</h2>
+    <div class="desc">来源：发布数据表「第二周」sheet（本周2个选题 × 多平台分发）；播放量以表内已填数据为准</div>
+    <div class="charts">
+      <div class="card"><h3>个人总播放 TOP15</h3><div id="c3" class="chart"></div></div>
+      <div class="card"><h3>平台效果对比（单条播放中位数）</h3><div id="c4" class="chart"></div></div>
+      <div class="card"><h3>互动质量 · 播赞比 TOP15<span style="margin-left:10px;font-weight:400;font-size:11px;color:#8aa0bb">▉ 1班　▉ 2班　仅统计播放≥3000，避免小样本失真</span></h3><div id="c5" class="chart"></div></div>
+      <div class="card"><h3>评分建议共性问题（来自「建议」列 39 人）</h3><div id="c6" class="chart"></div></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>学生明细总表</h2>
+    <div class="desc">点击表头排序；评分覆盖极氪8X选题</div>
+    <div class="tbl-wrap">
+      <div class="toolbar"><input id="search" placeholder="搜索姓名 / 昵称…"><span style="color:var(--tx3);font-size:12px" id="tbl-count"></span></div>
+      <div class="tbl-scroll"><table class="data" id="tbl"></table></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>运营洞察与下周行动</h2>
+    <div class="insights">
+      <div class="ins bad"><h4>🚨 最大失分点：缺交与 AI 回头</h4><ul>
+        <li>作业1（领克）缺交 <b>0 人</b>、作业2（极氪8X）缺交 <b>1 人</b>；链接已填但播放为 0 的作品约 15 条，多为未实际发出或链接失效</li>
+        <li>「建议」列再次点名 AI 问题 <b>3 人</b>：孙浩然、白晓金、侯家壮（与第一周 AI 限流名单重合）</li>
+        <li>总分 &lt;20 学生需逐人回访，区分「不会做」与「不想做」</li>
+      </ul></div>
+      <div class="ins warn"><h4>⚠️ 企业建议高频问题</h4><ul>
+        <li>「信息密度与重点前置」20 人、「字幕字号与安全区」17 人、「画面包装统一性」16 人</li>
+        <li>建议均为逐人可执行动作（如「底部白字对比偏弱，建议加深底色」），适合直接私聊转发</li>
+        <li>措施：把「建议」列原文按姓名拆条转给学生，转化率高于群发统一提醒</li>
+      </ul></div>
+      <div class="ins good"><h4>✅ 本周跑通的事</h4><ul>
+        <li>企业评分与「建议」列首次内嵌进发布数据表，回收链路比第一周少一次人工合并</li>
+        <li>获第二周激励 5 人：蔡嘉淇（第二周卷王之星）、陈淑铃（第二周爆款之星）、黄旭城（第二周爆款之星）、焦景轩（第二周卷王之星）、王玉佳（第二周爆款之星）</li>
+        <li>快手 单条播放中位数最高（3050），平台打法可继续沿用</li>
+      </ul></div>
+      <div class="ins next"><h4>🎯 下周行动清单</h4><ul>
+        <li>把 39 条「建议」逐人私聊转发，优先字幕/安全区与信息密度两类</li>
+        <li>缺交学生（作业1 0 人、作业2 1 人）走私聊催收，不群内点名</li>
+        <li>AI 点名学生（孙浩然、白晓金、侯家壮）重申快讯素材要求</li>
+        <li>延续「发视频 → 督导点评 → 改进重发」闭环，把建议转发和点评合并成一条消息</li>
+      </ul></div>
+    </div>
+  </div>
+  <footer>
+    数据来源：【第2周评分】评分表（企业评分与激励）｜发布数据表「第二周」sheet（链接、播放量与「建议」列）<br>
+    生成于 2026-12-18 · 范围仅含基础1班、基础2班 · 学生暂无抖音主页登记，姓名不做链接
+  </footer>
+</div>
+
+<script>
+const DATA = {"detail": [{"name": "黄旭城", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 23749, "lk": 103, "cm": 28, "ratio": 0.0043, "best": {"pv": 13000.0, "title": "极氪8X挂上千万级10号车牌，谁更抢眼？", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/AnQpbvtHi8"}, "struct": 40.0, "depth": 29.0, "active": 30.0, "final": 49.5, "reward": "第二周爆款之星", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 1, "boost": 0}, {"name": "李欣", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 23432, "lk": 106, "cm": 7, "ratio": 0.0045, "best": {"pv": 12147.0, "title": "千万级车牌，为何挂在国产车上？", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/AjH0LqBeMQ"}, "struct": 40.0, "depth": 30.0, "active": 28.0, "final": 49.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 1, "boost": 0}, {"name": "聂明辉", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 14799, "lk": 67, "cm": 7, "ratio": 0.0045, "best": {"pv": 4859.0, "title": "一块车牌511次竞价拍出千万 王室10号牌挂上了极氪8X 网", "platform": "快手", "link": "https://v.kuaishou.com/JDx14IkP"}, "struct": 40.0, "depth": 29.0, "active": 28.0, "final": 48.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "陈淑铃", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 616267, "lk": 1880, "cm": 50, "ratio": 0.0031, "best": {"pv": 436000.0, "title": "没上市就包机运？皇室给极氪挂了块“千万牌 ”", "platform": "快手", "link": "https://v.kuaishou.com/ndNbHZwb"}, "struct": 40.0, "depth": 27.0, "active": 29.0, "final": 48.0, "reward": "第二周爆款之星", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 1, "boost": 0}, {"name": "徐曼萁", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 10301, "lk": 53, "cm": 12, "ratio": 0.0051, "best": {"pv": 3988.0, "title": "国产极氪这波待遇拉满!", "platform": "快手", "link": "https://v.kuaishou.com/JNsktf9J"}, "struct": 39.0, "depth": 28.0, "active": 28.0, "final": 47.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "焦景轩", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 10, "plat2": 5, "plat3": 0, "pv": 16116, "lk": 45, "cm": 5, "ratio": 0.0028, "best": {"pv": 3613.0, "title": "硬刚17项超纲测试，领克自带满级复活甲！", "platform": "快手", "link": "https://v.kuaishou.com/Jf49l42c"}, "struct": 37.0, "depth": 28.0, "active": 29.0, "final": 47.0, "reward": "第二周卷王之星", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王玉佳", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 31008, "lk": 268, "cm": 2, "ratio": 0.0086, "best": {"pv": 9352.0, "title": "1840万靓号，给到国产极氪8X曜影", "platform": "抖音", "link": "https://v.douyin.com/b64fDrO1PxI/"}, "struct": 37.0, "depth": 27.0, "active": 29.0, "final": 46.5, "reward": "第二周爆款之星", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "柴悦", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 10107, "lk": 27, "cm": 2, "ratio": 0.0027, "best": {"pv": 3793.0, "title": "看完这组碰撞测试，我重新理解了 \"安全\" 两个字", "platform": "快手", "link": "https://v.kuaishou.com/nQyI0Md1"}, "struct": 40.0, "depth": 28.0, "active": 22.0, "final": 45.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "蔡嘉淇", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 16, "plat2": 21, "plat3": 0, "pv": 17332, "lk": 252, "cm": 62, "ratio": 0.0145, "best": {"pv": 3112.0, "title": "东盟秘书长高金洪央视专访，提出「China Cool」，亲身", "platform": "快手", "link": "https://v.kuaishou.com/J1w5unuH"}, "struct": 36.0, "depth": 24.0, "active": 30.0, "final": 45.0, "reward": "第二周卷王之星", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "唐佳惠", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 10750, "lk": 34, "cm": 10, "ratio": 0.0032, "best": {"pv": 4009.0, "title": "车牌价值近两千万，座驾竟是中国极氪！", "platform": "快手", "link": "https://v.kuaishou.com/JUE9pawT"}, "struct": 36.0, "depth": 26.0, "active": 28.0, "final": 45.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "黄海施", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 10227, "lk": 56, "cm": 3, "ratio": 0.0055, "best": {"pv": 3035.0, "title": "千万靓牌加持，极氪出海惊艳中东", "platform": "快手", "link": "https://v.kuaishou.com/JeQ9Po2T"}, "struct": 36.0, "depth": 25.0, "active": 28.0, "final": 44.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "姚宇晖", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 12515, "lk": 64, "cm": 7, "ratio": 0.0051, "best": {"pv": 3973.0, "title": "达标就够了吗？领克偏要挑战极限安全！不做样板测试！领克全系全", "platform": "快手", "link": "https://v.kuaishou.com/KgwEFsYt"}, "struct": 36.0, "depth": 26.0, "active": 26.0, "final": 44.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王姝懿", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 9375, "lk": 35, "cm": 2, "ratio": 0.0037, "best": {"pv": 3029.0, "title": "别家考60分，它偏要考100分！领克“超纲”安全公开课开课", "platform": "快手", "link": "https://v.kuaishou.com/71GZRMKI"}, "struct": 37.0, "depth": 21.0, "active": 30.0, "final": 44.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "苏拉", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 11433, "lk": 46, "cm": 8, "ratio": 0.004, "best": {"pv": 3106.0, "title": "天价车牌配极氪8X，阿联酋皇室青睐", "platform": "快手", "link": "https://v.kuaishou.com/J7e49s9F"}, "struct": 36.0, "depth": 25.0, "active": 26.0, "final": 43.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "林俊佩", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 7037, "lk": 19, "cm": 4, "ratio": 0.0027, "best": {"pv": 3032.0, "title": "极氪8X中东10号车牌价值千万", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/AzbgLHUi2Y"}, "struct": 33.0, "depth": 24.0, "active": 28.0, "final": 42.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "冯婧尧", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 8079, "lk": 14, "cm": 4, "ratio": 0.0017, "best": {"pv": 3479.0, "title": "这题超纲了 别把国标当成安全终点，这把领克直接做超...", "platform": "快手", "link": "https://v.kuaishou.com/nd6r8m9w"}, "struct": 35.0, "depth": 27.0, "active": 23.0, "final": 42.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王子依", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 3111, "lk": 33, "cm": 1, "ratio": 0.0106, "best": {"pv": 1315.0, "title": "千万车牌配国产电车！极氪8X曜影排面拉满", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/A9KU9GUrue"}, "struct": 34.0, "depth": 23.0, "active": 26.0, "final": 41.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "刘政", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 5582, "lk": 30, "cm": 0, "ratio": 0.0054, "best": {"pv": 3443.0, "title": "中国车挂上千万牌子", "platform": "微信视频号", "link": "https://weixin.qq.com/sph/ApcpCvVBRA"}, "struct": 37.0, "depth": 26.0, "active": 20.0, "final": 41.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "孙语悦", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 9404, "lk": 46, "cm": 5, "ratio": 0.0049, "best": {"pv": 3739.0, "title": "国标只是及格线？领克五车硬核“闯关”把真实战场当实验室！", "platform": "快手", "link": "https://v.kuaishou.com/Kf56Zsvn"}, "struct": 37.0, "depth": 25.0, "active": 20.0, "final": 41.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "李亚楠", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 11354, "lk": 41, "cm": 7, "ratio": 0.0036, "best": {"pv": 3829.0, "title": "极氪8X中东10号车牌价值千万", "platform": "快手", "link": "https://v.kuaishou.com/npuA6fNb"}, "struct": 35.0, "depth": 24.0, "active": 22.0, "final": 40.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "李睿之", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 8714, "lk": 12, "cm": 0, "ratio": 0.0014, "best": {"pv": 3193.0, "title": "领克系列超纲安全公开课，硬核开考！", "platform": "快手", "link": "https://v.kuaishou.com/JhI0Ft1T"}, "struct": 34.0, "depth": 24.0, "active": 21.0, "final": 39.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "侯博", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 6416, "lk": 23, "cm": 3, "ratio": 0.0036, "best": {"pv": 2978.0, "title": "吉利汽车", "platform": "快手", "link": "https://v.kuaishou.com/KJVsI1gn"}, "struct": 35.0, "depth": 24.0, "active": 20.0, "final": 39.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "何芳怡", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 8869, "lk": 60, "cm": 1, "ratio": 0.0068, "best": {"pv": 3090.0, "title": "极氪8X挂阿联酋王室10号", "platform": "快手", "link": "https://www.kuaishou.com/f/X2zlmpYtrmHw29V"}, "struct": 34.0, "depth": 24.0, "active": 20.0, "final": 39.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王怡龙", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 9271, "lk": 29, "cm": 2, "ratio": 0.0031, "best": {"pv": 3050.0, "title": "国标只是及格线，领克偏考极限题", "platform": "快手", "link": "https://www.kuaishou.com/f/X-525yuyZvYgwg3i"}, "struct": 30.0, "depth": 23.0, "active": 25.0, "final": 39.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "韩丹", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 6993, "lk": 8, "cm": 2, "ratio": 0.0011, "best": {"pv": 4159.0, "title": "千万车牌配上国产极氪8x，中东黄色的选择国货排面拉满！#极氪", "platform": "快手", "link": "https://v.kuaishou.com/JErNf263"}, "struct": 32.0, "depth": 21.0, "active": 25.0, "final": 39.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "王源源", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 5719, "lk": 27, "cm": 2, "ratio": 0.0047, "best": {"pv": 3048.0, "title": "不满足国标及格线，领克直接开启17项超纲安全测试🔥\n\n五车轮", "platform": "快手", "link": "https://v.kuaishou.com/J5iGazTa"}, "struct": 32.0, "depth": 22.0, "active": 22.0, "final": 38.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "樊增文", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 12003, "lk": 28, "cm": 6, "ratio": 0.0023, "best": {"pv": 3597.0, "title": "一块车牌1840万，它的主人选了台中国车", "platform": "快手", "link": "https://www.kuaishou.com/f/X-6PoMPTg9dQ61Lq"}, "struct": 32.0, "depth": 23.0, "active": 20.0, "final": 37.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "潘玉青", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 11946, "lk": 82, "cm": 11, "ratio": 0.0069, "best": {"pv": 3539.0, "title": "底盘硬抗？百米悬崖翻滚？这把中国车真会飞！安全永远是最大豪华", "platform": "快手", "link": "https://v.kuaishou.com/nqjEG16Z"}, "struct": 33.0, "depth": 22.0, "active": 20.0, "final": 37.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "白元琴", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 10, "plat3": 0, "pv": 15751, "lk": 56, "cm": 6, "ratio": 0.0036, "best": {"pv": 3975.0, "title": "领克900L高空测试，真实复刻，把残酷战场当成实验室，超钢安", "platform": "快手", "link": "https://v.kuaishou.com/7ewlypmx"}, "struct": 33.0, "depth": 22.0, "active": 20.0, "final": 37.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "曾袁福", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 6497, "lk": 10, "cm": 2, "ratio": 0.0015, "best": {"pv": 3892.0, "title": "近期，极氪8X曜影现身阿联酋街拍，车头悬挂珍稀10号牌。该车", "platform": "快手", "link": "https://www.kuaishou.com/f/X27oIGTwNZrJ258"}, "struct": 31.0, "depth": 21.0, "active": 22.0, "final": 37.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "郭文睿", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 7109, "lk": 19, "cm": 2, "ratio": 0.0027, "best": {"pv": 3775.0, "title": "看来老外很是青睐中国车嘛", "platform": "快手", "link": "https://v.kuaishou.com/Jf1oZW61"}, "struct": 31.0, "depth": 20.0, "active": 23.0, "final": 37.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "许忠果", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 4923, "lk": 24, "cm": 1, "ratio": 0.0049, "best": {"pv": 3015.0, "title": "从东盟街头--到中东王室车库 中国车，正在走向世界", "platform": "快手", "link": "https://www.kuaishou.com/f/X-78pKnunIbMWFuW"}, "struct": 30.0, "depth": 20.0, "active": 24.0, "final": 37.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "阮玉洁", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 10980, "lk": 101, "cm": 15, "ratio": 0.0092, "best": {"pv": 3347.0, "title": "极氪硬核出圈 终于能和皇室get同款了 #极氪8x #极氪全", "platform": "快手", "link": "https://v.kuaishou.com/JdoU3LEP"}, "struct": 32.0, "depth": 21.0, "active": 20.0, "final": 36.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "张诗晗", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 7408, "lk": 22, "cm": 3, "ratio": 0.003, "best": {"pv": 3252.0, "title": "极氪8X中东10号车牌价值千万", "platform": "快手", "link": "https://v.kuaishou.com/KQSgjX1N"}, "struct": 30.0, "depth": 20.0, "active": 20.0, "final": 35.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "孙浩然", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 4158, "lk": 32, "cm": 10, "ratio": 0.0077, "best": {"pv": 3795.0, "title": "极氪8X中东10号车牌价值千万", "platform": "快手", "link": "https://v.kuaishou.com/KNG3TbjL"}, "struct": 28.0, "depth": 19.0, "active": 18.0, "final": 32.5, "reward": "", "nick": "", "quit": false, "ai": true, "leave": false, "b10k": 0, "boost": 0}, {"name": "武怡坤", "class": "基础2班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 2597, "lk": 33, "cm": 2, "ratio": 0.0127, "best": {"pv": 645.0, "title": "#领克全系车挑战17项极限安全测试 #吉利安全", "platform": "今日头条", "link": "https://m.toutiao.com/is/bqTsG_HWcuA/"}, "struct": 25.0, "depth": 16.0, "active": 20.0, "final": 30.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "白晓金", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 12923, "lk": 36, "cm": 0, "ratio": 0.0028, "best": {"pv": 3506.0, "title": "领克全系车挑战17项极限安全测试#领克全系车挑战17项极限安", "platform": "快手", "link": "https://v.kuaishou.com/K2QMUcdc"}, "struct": 15.0, "depth": 14.0, "active": 18.0, "final": 23.5, "reward": "", "nick": "", "quit": false, "ai": true, "leave": false, "b10k": 0, "boost": 0}, {"name": "王钊冉", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 6574, "lk": 49, "cm": 4, "ratio": 0.0075, "best": {"pv": 3001.0, "title": "飞坡安全挑战2.0，你永远可以相信吉利！", "platform": "快手", "link": "https://www.kuaishou.com/f/X-36hMDxTpiqLfur"}, "struct": 19.0, "depth": 10.0, "active": 14.0, "final": 21.5, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "侯家壮", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 4460, "lk": 18, "cm": 11, "ratio": 0.004, "best": {"pv": 2992.0, "title": "见过千万车牌吗？它挂在极氪8X身上", "platform": "快手", "link": "https://v.kuaishou.com/K4Z0KaFA"}, "struct": 10.0, "depth": 8.0, "active": 18.0, "final": 18.0, "reward": "", "nick": "", "quit": false, "ai": true, "leave": false, "b10k": 0, "boost": 0}, {"name": "王金玉", "class": "基础1班", "submitted1": true, "submitted2": false, "submitted3": false, "plat1": 5, "plat2": 0, "plat3": 0, "pv": 3159, "lk": 26, "cm": 7, "ratio": 0.0082, "best": {"pv": 3010.0, "title": "中东土豪400万车牌挂给中国车", "platform": "快手", "link": "https://v.kuaishou.com/KKQFUj1J"}, "struct": 9.0, "depth": 7.0, "active": 18.0, "final": 17.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}, {"name": "陈昊", "class": "基础1班", "submitted1": true, "submitted2": true, "submitted3": false, "plat1": 5, "plat2": 5, "plat3": 0, "pv": 175, "lk": 7, "cm": 2, "ratio": 0.04, "best": {"pv": 152.0, "title": "X极氪8X", "platform": "易车", "link": "https://sv.m.yiche.com/detail/?id=118922470"}, "struct": 0, "depth": 0, "active": 12.0, "final": 6.0, "reward": "", "nick": "", "quit": false, "ai": false, "leave": false, "b10k": 0, "boost": 0}], "summary": {"基础1班": {"students": 21, "scored": 21, "avg_final": 34.4, "avg_struct": 28.2, "avg_depth": 19.5, "avg_active": 21.0, "pv": 175282, "lk": 975, "cm": 178, "sub1": 21, "sub2": 20, "sub3": 0, "boost": 0}, "基础2班": {"students": 20, "scored": 20, "avg_final": 42.6, "avg_struct": 35.2, "avg_depth": 24.6, "avg_active": 25.4, "pv": 843341, "lk": 2946, "cm": 140, "sub1": 20, "sub2": 20, "sub3": 0, "boost": 0}}, "platStats": [{"platform": "快手", "rows": 84, "total_pv": 658818.0, "median_pv": 3050.0, "filled": 84}, {"platform": "抖音", "rows": 84, "total_pv": 186068.0, "median_pv": 146.0, "filled": 84}, {"platform": "微信视频号", "rows": 84, "total_pv": 145446.0, "median_pv": 699.0, "filled": 84}, {"platform": "小红书", "rows": 86, "total_pv": 15490.0, "median_pv": 47.0, "filled": 85}, {"platform": "今日头条", "rows": 86, "total_pv": 10512.0, "median_pv": 7.0, "filled": 85}, {"platform": "微博", "rows": 4, "total_pv": 1597.0, "median_pv": 335.0, "filled": 4}, {"platform": "哔哩哔哩", "rows": 4, "total_pv": 456.0, "median_pv": 114.5, "filled": 4}, {"platform": "易车", "rows": 2, "total_pv": 152.0, "median_pv": 152.0, "filled": 1}, {"platform": "皮皮虾", "rows": 4, "total_pv": 69.0, "median_pv": 4.5, "filled": 4}, {"platform": "汽车之家", "rows": 2, "total_pv": 15.0, "median_pv": 15.0, "filled": 1}, {"platform": "懂车帝", "rows": 2, "total_pv": 0.0, "median_pv": 0.0, "filled": 1}], "tagCounts": {"信息密度与重点前置": 20, "字幕字号与安全区": 17, "画面包装统一性": 16, "措辞与依据客观性": 6, "素材与截图质量": 6, "其他建议": 5, "AI 使用提醒": 3}, "top10": [{"name": "黄旭城", "class": "基础1班", "final": 49.5, "pv": 23749, "reasons": ["总分49.5，三维度均衡", "总播放2.4万，传播强", "获评第二周爆款之星", "1 条单条破万"]}, {"name": "李欣", "class": "基础2班", "final": 49.0, "pv": 23432, "reasons": ["总分49.0，三维度均衡", "总播放2.3万，传播强", "1 条单条破万", "10 条多平台分发"]}, {"name": "聂明辉", "class": "基础2班", "final": 48.5, "pv": 14799, "reasons": ["总分48.5，三维度均衡", "10 条多平台分发"]}, {"name": "陈淑铃", "class": "基础2班", "final": 48.0, "pv": 616267, "reasons": ["总分48.0，三维度均衡", "总播放61.6万，传播强", "获评第二周爆款之星", "1 条单条破万"]}, {"name": "徐曼萁", "class": "基础2班", "final": 47.5, "pv": 10301, "reasons": ["总分47.5，三维度均衡", "10 条多平台分发"]}, {"name": "焦景轩", "class": "基础2班", "final": 47.0, "pv": 16116, "reasons": ["总分47.0，三维度均衡", "获评第二周卷王之星", "15 条多平台分发"]}, {"name": "王玉佳", "class": "基础2班", "final": 46.5, "pv": 31008, "reasons": ["总分46.5，三维度均衡", "总播放3.1万，传播强", "获评第二周爆款之星", "10 条多平台分发"]}, {"name": "柴悦", "class": "基础1班", "final": 45.0, "pv": 10107, "reasons": ["总分45.0，三维度均衡", "10 条多平台分发"]}, {"name": "蔡嘉淇", "class": "基础1班", "final": 45.0, "pv": 17332, "reasons": ["总分45.0，三维度均衡", "获评第二周卷王之星", "37 条多平台分发"]}, {"name": "唐佳惠", "class": "基础2班", "final": 45.0, "pv": 10750, "reasons": ["总分45.0，三维度均衡", "10 条多平台分发"]}], "bottom10": [{"name": "许忠果", "class": "基础1班", "final": 37.0, "pv": 4923, "ai": false, "reasons": ["多项指标偏弱"]}, {"name": "阮玉洁", "class": "基础1班", "final": 36.5, "pv": 10980, "ai": false, "reasons": ["多项指标偏弱"]}, {"name": "张诗晗", "class": "基础1班", "final": 35.0, "pv": 7408, "ai": false, "reasons": ["多项指标偏弱"]}, {"name": "孙浩然", "class": "基础1班", "final": 32.5, "pv": 4158, "ai": true, "reasons": ["建议再次点名 AI 问题"]}, {"name": "武怡坤", "class": "基础2班", "final": 30.5, "pv": 2597, "ai": false, "reasons": ["总播放仅2597，起号弱"]}, {"name": "白晓金", "class": "基础1班", "final": 23.5, "pv": 12923, "ai": true, "reasons": ["建议再次点名 AI 问题", "内容结构仅15.0/40，叙事不完整"]}, {"name": "王钊冉", "class": "基础1班", "final": 21.5, "pv": 6574, "ai": false, "reasons": ["内容结构仅19.0/40，叙事不完整", "观点深度仅10.0/30，结论表面化", "学习积极度14.0/30"]}, {"name": "侯家壮", "class": "基础1班", "final": 18.0, "pv": 4460, "ai": true, "reasons": ["建议再次点名 AI 问题", "内容结构仅10.0/40，叙事不完整", "观点深度仅8.0/30，结论表面化"]}, {"name": "王金玉", "class": "基础1班", "final": 17.0, "pv": 3159, "ai": false, "reasons": ["作业2未提交", "内容结构仅9.0/40，叙事不完整", "观点深度仅7.0/30，结论表面化"]}, {"name": "陈昊", "class": "基础1班", "final": 6.0, "pv": 175, "ai": false, "reasons": ["内容结构仅0/40，叙事不完整", "观点深度仅0/30，结论表面化", "学习积极度12.0/30", "总播放仅175，起号弱"]}], "aiStudents": ["孙浩然", "白晓金", "侯家壮"], "dyLinks": {}};
+const TALKS = [];
+const COLORS={blue:'#2563eb',cyan:'#0e9f9f',gold:'#ea580c',red:'#ff6b6b',green:'#0a7d64',purple:'#7c3aed'};
+let curClass='all';
+const charts={};
+function fmt(n){return n>=10000?(n/10000).toFixed(1)+'万':Math.round(n).toLocaleString()}
+function loadEcharts(i,cb){
+  const urls=['echarts.min.js','https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js','https://unpkg.com/echarts@5.5.0/dist/echarts.min.js'];
+  if(window.echarts){cb();return}
+  const s=document.createElement('script');
+  s.src=urls[i];s.onload=cb;s.onerror=()=>{if(i<urls.length-1)loadEcharts(i+1,cb)};
+  document.head.appendChild(s);
+}
+function mk(id){const el=document.getElementById(id);if(charts[id])charts[id].dispose();charts[id]=echarts.init(el);return charts[id]}
+const AX={axisLine:{lineStyle:{color:'#e6ecf5'}},axisLabel:{color:'#5b6f8a'},splitLine:{lineStyle:{color:'#eef2f8'}}};
+function ft(d){return d.filter(x=>curClass==='all'||x.class===curClass)}
+function shortCls(c){return c.replace('基础','')}
+function dyLink(name){const d=DATA.dyLinks[name];return d&&d.url?d.url:''}
+function dyCell(name){
+  const u=dyLink(name);
+  if(u) return `<a href="${u}" target="_blank" rel="noopener" title="打开抖音主页">${name} ↗</a>`;
+  return name;
+}
+function renderKpis(){
+  const dd=ft(DATA.detail);const pv=dd.reduce((a,b)=>a+b.pv,0),lk=dd.reduce((a,b)=>a+b.lk,0),cm=dd.reduce((a,b)=>a+b.cm,0);
+  const s1=dd.filter(x=>x.submitted1).length,s2=dd.filter(x=>x.submitted2).length,s3=dd.filter(x=>x.submitted3||false).length;
+  const avg=dd.filter(x=>x.final>0);const avgF=avg.length?(avg.reduce((a,b)=>a+b.final,0)/avg.length).toFixed(1):'-';
+  const ratio=pv?((lk/pv)*100).toFixed(2):'-';
+  const items=[
+    {l:'参评学生',v:dd.length,d:'1班 + 2班',c:''},
+    {l:'作业1提交',v:s1+'/'+dd.length,d:'领克全系车挑战17项极限安全测试',c:'c2'},
+    {l:'作业2提交',v:s2+'/'+dd.length,d:'极氪8X中东10号车牌价值千万',c:'c2'},
+    {l:'总播放量',v:fmt(pv),d:'两班合计（表内已填口径）',c:'c3'},
+    {l:'总点赞 / 评论',v:fmt(lk)+' / '+fmt(cm),d:'播赞比 '+ratio+'%',c:'c4'},
+    {l:'平均总分',v:avgF,d:'企业评分（极氪8X选题）',c:'c5'},
+    {l:'获激励人数',v:dd.filter(x=>x.reward).length+' 人',d:'第二周卷王/爆款之星',c:'c6'},
+  ];
+  document.getElementById('kpis').innerHTML=items.map(i=>`<div class="kpi ${i.c}"><div class="l">${i.l}</div><div class="v">${i.v}</div><div class="d">${i.d}</div></div>`).join('');
+}
+function renderBoards(){
+  const good=DATA.top10.filter(x=>curClass==='all'||x.class===curClass);
+  const bad=DATA.bottom10.filter(x=>curClass==='all'||x.class===curClass);
+  const gchips=x=>x.reasons.map(r=>`<span class="chip g">${r}</span>`).join('');
+  const bchips=x=>(x.ai?'<span class="chip ai">AI限流</span>':'')+x.reasons.map(r=>`<span class="chip r">${r}</span>`).join('');
+  const item=(x,i,bad_side)=>`<div class="stu"><div class="rank">${i+1}</div><div class="info">
+      <div class="nm">${dyCell(x.name)}<span class="pill n">${shortCls(x.class)}</span></div>
+      <div class="stat"><span>总分 <b>${x.final}</b></span><span>播放 <b>${fmt(x.pv)}</b></span></div>
+      <div class="chips">${bad_side?bchips(x):gchips(x)}</div>
+    </div></div>`;
+  document.getElementById('boards').innerHTML=
+    `<div class="board good"><div class="hd"><span class="ic">🏆</span>标杆 · TOP10<span class="n">方法可复制</span></div>${good.map((x,i)=>item(x,i,false)).join('')||'<div class="stu">该班级无数据</div>'}</div>`+
+    `<div class="board bad"><div class="hd"><span class="ic">🔍</span>重点跟进 · BOTTOM10<span class="n">先查AI，再查制作</span></div>${bad.map((x,i)=>item(x,i,true)).join('')||'<div class="stu">该班级无数据</div>'}</div>`;
+}
+function renderTalks(){
+  document.getElementById('talks').innerHTML=TALKS.map(t=>{
+    const who=dyCell(t.who);
+    const shots=t.shots.map(s=>`<img src="screenshots/${s}.png" alt="对话截图" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()">`).join('');
+    return `<div class="talk">
+    <div class="top"><span class="who">${who}</span><span class="pill n">${t.cls}</span><span class="type">${t.type}</span></div>
+    <div class="body"><div class="left">
+      <div class="dialog">${t.rows.map(r=>`<div class="l ${r[0]}"><span class="role">${r[0].startsWith('stu')?'学生':'督导'}</span><span class="tx">${r[1]}</span></div>`).join('')}</div>
+      <div class="takeaway"><b>为什么典型：</b>${t.take}</div>
+    </div>
+    <div class="shots">${shots || ''}<div class="shot-empty" style="display:none">📷 截图待补</div></div></div>
+  </div>`}).join('');
+}
+function renderVs(){
+  const s=DATA.summary;
+  const rows=[['参评学生','students'],['作业1提交','sub1'],['作业2提交','sub2'],['总播放量·pv'],['总点赞·lk'],['总评论·cm'],['平均总分','avg_final'],['内容结构均分','avg_struct'],['观点深度均分','avg_depth'],['学习积极度均分','avg_active']];
+  document.getElementById('vs').innerHTML=`<div class="side"><h3 style="color:var(--blue)">基础1班</h3><table>${rows.map(r=>{const k=r[1]||r[0].split('·')[1];let v=s['基础1班'][k];if(k==='pv'||k==='lk'||k==='cm')v=fmt(v);return `<tr><td>${r[0].split('·')[0]}</td><td>${v}</td></tr>`}).join('')}</table></div><div class="mid">VS</div><div class="side"><h3 style="color:var(--cyan)">基础2班</h3><table>${rows.map(r=>{const k=r[1]||r[0].split('·')[1];let v=s['基础2班'][k];if(k==='pv'||k==='lk'||k==='cm')v=fmt(v);return `<tr><td>${r[0].split('·')[0]}</td><td>${v}</td></tr>`}).join('')}</table></div>`;
+}
+function renderCharts(){
+  const dd=ft(DATA.detail);
+  const top=[...dd].filter(x=>x.final>0).sort((a,b)=>b.final-a.final).slice(0,15).reverse();
+  mk('c1').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},legend:{textStyle:{color:'#5b6f8a'},top:0},grid:{left:90,right:30,top:30,bottom:20},xAxis:{type:'value',max:60,...AX},yAxis:{type:'category',data:top.map(x=>x.name),...AX,axisLabel:{color:'#162c4f'}},series:[
+    {name:'内容结构(40)',type:'bar',stack:'t',itemStyle:{color:COLORS.blue},data:top.map(x=>x.struct)},
+    {name:'观点深度(30)',type:'bar',stack:'t',itemStyle:{color:COLORS.cyan},data:top.map(x=>x.depth)},
+    {name:'学习积极度(30)',type:'bar',stack:'t',itemStyle:{color:COLORS.purple},data:top.map(x=>x.active)}]});
+  const s=DATA.summary;
+  mk('c2').setOption({backgroundColor:'transparent',tooltip:{},legend:{textStyle:{color:'#5b6f8a'},top:0},radar:{center:['50%','58%'],indicator:[{name:'内容结构(40)',max:40},{name:'观点深度(30)',max:30},{name:'学习积极度(30)',max:30}],splitArea:{areaStyle:{color:['#eef2f8','#ffffff']}},axisLine:{lineStyle:{color:'#e6ecf5'}},splitLine:{lineStyle:{color:'#e6ecf5'}},axisName:{color:'#5b6f8a'}},series:[{type:'radar',data:[
+    {value:[s['基础1班'].avg_struct,s['基础1班'].avg_depth,s['基础1班'].avg_active],name:'基础1班',lineStyle:{color:COLORS.blue},areaStyle:{color:'rgba(79,140,255,.2)'},itemStyle:{color:COLORS.blue}},
+    {value:[s['基础2班'].avg_struct,s['基础2班'].avg_depth,s['基础2班'].avg_active],name:'基础2班',lineStyle:{color:COLORS.cyan},areaStyle:{color:'rgba(55,208,196,.2)'},itemStyle:{color:COLORS.cyan}}]}]});
+  const tp=[...dd].sort((a,b)=>b.pv-a.pv).slice(0,15).reverse();
+  mk('c3').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>fmt(v)},grid:{left:80,right:50,top:16,bottom:20},xAxis:{type:'value',...AX,axisLabel:{color:'#5b6f8a',formatter:v=>fmt(v)}},yAxis:{type:'category',data:tp.map(x=>x.name),...AX,axisLabel:{color:'#162c4f'}},series:[{type:'bar',data:tp.map(x=>({value:x.pv,itemStyle:{color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#1d4ed8'},{offset:1,color:'#0e9f9f'}])},label:{show:true,position:'right',color:'#5b6f8a',formatter:p=>fmt(p.value)}})),barMaxWidth:18}]});
+  const ps=[...DATA.platStats].sort((a,b)=>b.median_pv-a.median_pv);
+  mk('c4').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const d=ps[p[0].dataIndex];return d.platform+'<br>单条播放中位数: '+fmt(d.median_pv)+'<br>合计播放: '+fmt(d.total_pv)+'<br>已填数据行: '+d.filled}},grid:{left:90,right:40,top:16,bottom:20},xAxis:{type:'value',...AX},yAxis:{type:'category',data:ps.map(x=>x.platform),...AX,axisLabel:{color:'#162c4f'}},series:[{type:'bar',data:ps.map(x=>x.median_pv),itemStyle:{color:COLORS.gold},barMaxWidth:16,label:{show:true,position:'right',color:'#5b6f8a',formatter:p=>fmt(p.value)}}]});
+  const sc=dd.filter(x=>x.pv>=3000&&x.lk>0).sort((a,b)=>b.ratio-a.ratio).slice(0,15).reverse();
+  mk('c5').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const x=sc[p[0].dataIndex];return `${x.name}<br>播赞比 ${(x.ratio*100).toFixed(2)}%<br>播放 ${fmt(x.pv)} · 点赞 ${fmt(x.lk)} · 评论 ${fmt(x.cm)}`}},grid:{left:90,right:110,top:16,bottom:20},xAxis:{type:'value',...AX,axisLabel:{color:'#5b6f8a',formatter:v=>v+'%'}},yAxis:{type:'category',data:sc.map(x=>x.name),...AX,axisLabel:{color:'#162c4f'}},series:[{type:'bar',barMaxWidth:16,data:sc.map(x=>({value:+(x.ratio*100).toFixed(2),itemStyle:{color:x.class==='基础1班'?'#2563eb':'#0e9f9f'}})),label:{show:true,position:'right',color:'#5b6f8a',formatter:p=>p.value.toFixed(2)+'%（'+fmt(sc[p.dataIndex].pv)+'）'}}]});
+  const tg=Object.entries(DATA.tagCounts);
+  mk('c6').setOption({backgroundColor:'transparent',tooltip:{trigger:'axis',axisPointer:{type:'shadow'}},grid:{left:170,right:40,top:16,bottom:20},xAxis:{type:'value',minInterval:1,...AX},yAxis:{type:'category',data:tg.map(x=>x[0]).reverse(),...AX,axisLabel:{color:'#162c4f'}},series:[{type:'bar',data:tg.map(x=>x[1]).reverse(),itemStyle:{color:p=>['#ff6b6b','#ea580c','#0a7d64','#2563eb'][p.dataIndex%4]},barMaxWidth:16,label:{show:true,position:'right',color:'#5b6f8a'}}]});
+  Object.values(charts).forEach(c=>c.resize());
+}
+let sortKey='final',sortAsc=false;
+function renderTable(){
+  const q=(document.getElementById('search').value||'').trim().toLowerCase();
+  let dd=ft(DATA.detail).filter(x=>!q||x.name.toLowerCase().includes(q)||(x.nick||'').toLowerCase().includes(q));
+  dd.sort((a,b)=>{const va=a[sortKey],vb=b[sortKey];return (typeof va==='string'?va.localeCompare(vb):(va||0)-(vb||0))*(sortAsc?1:-1)});
+  const cols=[['name','姓名'],['class','班级'],['submitted1','作业1'],['plat1','作业1平台数'],['submitted2','作业2'],['plat2','作业2平台数'],['pv','播放'],['lk','点赞'],['cm','评论'],['ratio','播赞比'],['struct','结构/40'],['depth','深度/30'],['active','积极/30'],['final','总分']];
+  document.getElementById('tbl').innerHTML='<thead><tr>'+cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join('')+'</tr></thead><tbody>'+dd.map(x=>`<tr class="${x.quit?'risk':''}">`+
+    cols.map(c=>{const k=c[0];let v=x[k];
+      if(k==='name')return `<td><b>${dyCell(x.name)}</b>${x.quit?' <span class="pill r">已退出</span>':''}</td>`;
+      if(/submitted/.test(k))return `<td>${v?'<span class="pill g">已交</span>':'<span class="pill r">未交</span>'}</td>`;
+      if(k==='ratio')return `<td>${x.pv?(v*100).toFixed(2)+'%':'-'}</td>`;
+      if(k==='final')return `<td><b>${v||'-'}</b></td>`;
+      return `<td>${v||'-'}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+  document.getElementById('tbl-count').textContent=`共 ${dd.length} 人 · ${dd.filter(x=>DATA.aiStudents.includes(x.name)).length} 人建议点名AI`;
+  document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;if(sortKey===k)sortAsc=!sortAsc;else{sortKey=k;sortAsc=false}renderTable()});
+}
+function renderAll(){renderKpis();renderBoards();renderVs();if(window.echarts)renderCharts();renderTable()}
+document.getElementById('filter').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('#filter button').forEach(b=>b.classList.remove('on'));e.target.classList.add('on');curClass=e.target.dataset.c;renderAll()});
+document.getElementById('search').addEventListener('input',renderTable);
+/* 点击波纹动效 */
+document.addEventListener('click',e=>{
+  const host=e.target.closest('.kpi,.card,.concl .c,.talk,.ins,.rv,.vs .side,.stu,.shot');
+  if(!host) return;
+  if(getComputedStyle(host).position==='static') host.style.position='relative';
+  host.style.overflow='hidden';
+  const r=host.getBoundingClientRect(), d=Math.max(r.width,r.height);
+  const s=document.createElement('span');s.className='ripple';
+  s.style.width=s.style.height=d+'px';
+  s.style.left=(e.clientX-r.left-d/2)+'px';s.style.top=(e.clientY-r.top-d/2)+'px';
+  host.appendChild(s);setTimeout(()=>s.remove(),520);
+});
+loadEcharts(0,()=>renderCharts());
+renderAll();
+window.addEventListener('resize',()=>Object.values(charts).forEach(c=>c.resize()));
+</script>
+</body>
+</html>
